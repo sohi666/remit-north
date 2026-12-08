@@ -89,6 +89,8 @@ function t(lang: StubLang, k: Key): string {
 }
 
 const baseLang = (l: StubLang): Lang => (l === 'en' ? 'en' : 'fr');
+/** French puts a (no-break) space before a colon; English does not. */
+const colon = (l: StubLang | Lang) => (l === 'en' ? ':' : '\u00a0:');
 
 const moneyFmt: Record<Lang, Intl.NumberFormat> = {
   en: new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }),
@@ -204,24 +206,24 @@ function stubBody(company: Company, employee: Employee, run: PayRun, lang: StubL
     vac = `<tr><td>${t(lang, 'vacDays')}</td><td class="n">${esc(numFmt[bl].format(y.vacationDaysTaken))}</td></tr>`;
   }
 
-  const no = employee.employeeNo ? `<div>${t(lang, 'empNo')} : ${esc(employee.employeeNo)}</div>` : '';
+  const no = employee.employeeNo ? `<div>${t(lang, 'empNo')}${colon(lang)} ${esc(employee.employeeNo)}</div>` : '';
   const note = line?.inputs.note ? `<p class="small"><b>${t(lang, 'note')} :</b> ${esc(line.inputs.note)}</p>` : '';
 
   return `<div class="page">
 <h1>${t(lang, 'title')}</h1>
 <div class="head"><div><b>${t(lang, 'employer')}</b><br>${esc(company.name)}</div>
 <div class="r"><b>${t(lang, 'employee')}</b><br>${esc(fullName(employee))}${no}</div></div>
-<div class="head"><div>${t(lang, 'period')} : ${esc(formatDate(run.periodStart, bl))} – ${esc(formatDate(run.periodEnd, bl))}</div>
-<div class="r">${t(lang, 'payDate')} : <b>${esc(formatDate(run.payDate, bl))}</b></div></div>
+<div class="head"><div>${t(lang, 'period')}${colon(lang)} ${esc(formatDate(run.periodStart, bl))} – ${esc(formatDate(run.periodEnd, bl))}</div>
+<div class="r">${t(lang, 'payDate')}${colon(lang)} <b>${esc(formatDate(run.payDate, bl))}</b></div></div>
 <h2>${t(lang, 'earnings')}</h2>
 <table><tr><th>${t(lang, 'description')}</th><th class="n">${t(lang, 'hours')}</th><th class="n">${t(lang, 'rate')}</th><th class="n">${t(lang, 'amount')}</th><th class="n"></th></tr>${earnRows}
-<tr class="tot"><td colspan="3">${t(lang, 'gross')}</td><td class="n">${m(r.gross)}</td><td class="n">${t(lang, 'ytd')} : ${m(y.gross)}</td></tr></table>
+<tr class="tot"><td colspan="3">${t(lang, 'gross')}</td><td class="n">${m(r.gross)}</td><td class="n">${t(lang, 'ytd')}${colon(lang)} ${m(y.gross)}</td></tr></table>
 <h2>${t(lang, 'deductions')}</h2>
 <table><tr><th></th><th class="n">${t(lang, 'current')}</th><th class="n">${t(lang, 'ytd')}</th></tr>${dedRows}
 <tr class="tot"><td>${t(lang, 'totalDed')}</td><td class="n">${m(totalDed)}</td><td class="n"></td></tr></table>
 ${reimb}
 <div class="net"><span>${t(lang, 'net')}</span><span class="n">${m(r.net)}</span></div>
-<p class="small" style="text-align:right;margin:1mm 0 0">${t(lang, 'ytd')} : ${m(y.net)}</p>
+<p class="small" style="text-align:right;margin:1mm 0 0">${t(lang, 'ytd')}${colon(lang)} ${m(y.net)}</p>
 <h2>${t(lang, 'vacation')}</h2><table>${vac}</table>
 ${note}
 <div class="foot">${t(lang, 'footer')}</div></div>`;
@@ -271,7 +273,7 @@ export function payRegisterHtml(input: { company: Company; employees: Employee[]
   const rq = Math.round(rows.reduce((s, x) => s + x.r.remit.rq, 0) * 100) / 100;
   const html = `<div class="reg">
 <h1>${t(lang, 'register')} – ${esc(company.name)}</h1>
-<p>${t(lang, 'period')} : ${esc(formatDate(run.periodStart, lang))} – ${esc(formatDate(run.periodEnd, lang))} &nbsp; ${t(lang, 'payDate')} : <b>${esc(formatDate(run.payDate, lang))}</b></p>
+<p>${t(lang, 'period')}${colon(lang)} ${esc(formatDate(run.periodStart, lang))} – ${esc(formatDate(run.periodEnd, lang))} &nbsp; ${t(lang, 'payDate')}${colon(lang)} <b>${esc(formatDate(run.payDate, lang))}</b></p>
 <table>${head}${body}<tr class="tot"><td>${t(lang, 'totals')}</td>${totals.map((n) => `<td class="n">${m(n)}</td>`).join('')}</tr></table>
 <h2>${t(lang, 'remit')}</h2>
 <table style="width:auto"><tr><td>${t(lang, 'remitCra')}</td><td class="n">${m(cra)}</td></tr><tr><td>${t(lang, 'remitRq')}</td><td class="n">${m(rq)}</td></tr></table>

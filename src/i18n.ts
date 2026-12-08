@@ -10,6 +10,7 @@ const en = {
   chooseProvince: 'Choose a province or territory',
   close: 'Close',
   done: 'Done',
+  today: 'Today',
   share: 'Share summary',
   // Payroll
   payrollTitle: 'Source deductions',
@@ -313,6 +314,7 @@ const fr: Strings = {
   chooseProvince: 'Choisissez une province ou un territoire',
   close: 'Fermer',
   done: 'OK',
+  today: 'Aujourd’hui',
   share: 'Partager le résumé',
   payrollTitle: 'Retenues à la source',
   grossToNet: 'Brut → Net',

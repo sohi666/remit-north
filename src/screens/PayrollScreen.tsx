@@ -15,7 +15,7 @@ import { SPACE } from '../theme';
 
 const FREQS = [52, 26, 24, 12] as const;
 
-export function PayrollScreen() {
+export function PayrollScreen({ top }: { top?: React.ReactNode } = {}) {
   const { prefs, set, pack, lang, s, c } = useApp();
   const p = prefs.payroll;
   const prov = prefs.prov;
@@ -83,7 +83,7 @@ export function PayrollScreen() {
       .join('\n');
 
   return (
-    <Screen title={s.payrollTitle} subtitle={s.appName} right={<TablesBadge />}>
+    <Screen title={s.payrollTitle} subtitle={s.appName} right={<TablesBadge />} top={top}>
       <ProvinceChip />
       <TipCard id="payroll" text={s.tips.payroll} />
 

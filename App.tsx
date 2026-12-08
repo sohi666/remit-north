@@ -9,7 +9,8 @@ import { Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold } from '@expo-g
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './src/state/app';
-import { PayrollScreen } from './src/screens/PayrollScreen';
+import { PayrollHub } from './src/screens/payroll/Hub';
+import { PayrollProvider } from './src/state/payroll';
 import { SalesScreen } from './src/screens/SalesScreen';
 import { CorporateScreen } from './src/screens/CorporateScreen';
 import { OwnerPayScreen } from './src/screens/OwnerPayScreen';
@@ -78,7 +79,7 @@ function Shell() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
-        {tab === 'payroll' && <PayrollScreen />}
+        {tab === 'payroll' && <PayrollHub />}
         {tab === 'sales' && <SalesScreen />}
         {tab === 'corp' && <CorporateScreen />}
         {tab === 'owner' && <OwnerPayScreen />}
@@ -150,7 +151,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AppProvider>
-        <Root />
+        <PayrollProvider>
+          <Root />
+        </PayrollProvider>
       </AppProvider>
     </SafeAreaProvider>
   );

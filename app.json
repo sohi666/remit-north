@@ -61,7 +61,20 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Remit North uses Face ID to unlock your saved payroll."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false,
+          "color": "#D7263D"
+        }
+      ]
     ],
     "extra": {
       "links": {

@@ -16,6 +16,12 @@ export interface Prefs {
   tipsSeen: string[];
   year?: number;
   prov: Prov;
+  /** Payroll tab: the user's own payroll or the quick calculator. */
+  payrollView?: 'mine' | 'calc';
+  /** Ask for Face ID / fingerprint / device passcode before showing saved payroll. */
+  payrollLock?: boolean;
+  /** Local reminders for pay days and remittance due dates. */
+  payrollReminders?: boolean;
   payroll: {
     amount: number;
     enterAnnual: boolean;
@@ -127,6 +133,8 @@ interface AppCtx {
   pack: TaxPack;
   packSource: 'bundled' | 'downloaded';
   years: number[];
+  /** Tax tables for a pay-date year, if the app has them. */
+  packFor: (year: number) => TaxPack | undefined;
   lastChecked?: string;
   status: CheckStatus;
   check: () => Promise<void>;
@@ -170,7 +178,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const lang: Lang = prefs.lang === 'auto' ? deviceLang() : prefs.lang;
     const dark = prefs.theme === 'auto' ? scheme !== 'light' : prefs.theme === 'dark';
     const packs = availablePacks(cache);
-    const chosen = packs.find((p) => p.pack.year === prefs.year) ?? packs[0];
+    // Default: this calendar year's tables (a pack for next year arrives in December, before it applies).
+    const thisYear = new Date().getFullYear();
+    const chosen = packs.find((p) => p.pack.year === prefs.year) ?? packs.find((p) => p.pack.year <= thisYear) ?? packs[packs.length - 1];
     return {
       prefs,
       set,
@@ -180,6 +190,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pack: chosen.pack,
       packSource: chosen.source,
       years: packs.map((p) => p.pack.year),
+      packFor: (y: number) => packs.find((p) => p.pack.year === y)?.pack,
       lastChecked: cache.lastChecked,
       status,
       check,

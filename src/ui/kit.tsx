@@ -73,7 +73,7 @@ export function Txt({
   );
 }
 
-export function Screen({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: React.ReactNode; children: React.ReactNode }) {
+export function Screen({ title, subtitle, right, top, children }: { title: string; subtitle?: string; right?: React.ReactNode; top?: React.ReactNode; children: React.ReactNode }) {
   const { c } = useApp();
   const insets = useSafeAreaInsets();
   return (
@@ -83,6 +83,7 @@ export function Screen({ title, subtitle, right, children }: { title: string; su
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
+      {top}
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: SPACE.xs }}>
         <View style={{ flex: 1 }}>
           {subtitle ? <Txt variant="tiny" dim>{subtitle}</Txt> : null}
