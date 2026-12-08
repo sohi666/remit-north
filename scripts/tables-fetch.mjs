@@ -2,14 +2,14 @@
 // Downloads every CSV (and the PDF) the CRA publishes for a T4127 edition, so a new tax pack can be built
 // from the exact government files instead of retyped numbers.
 //
-//   node scripts/tables-fetch.mjs <jan|jul> <outdir>
+//   node scripts/tables-fetch.mjs <jan|jul> <outroot>      → files in <outroot>/<year>-<edition>/
 //
 // The links are read from the edition's landing page, so the script keeps working when the CRA renames
 // files. Prints a JSON summary: { edition, year, files: [{ name, url, bytes }], errors: [...] }.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [edition = 'jan', outdir = 't4127'] = process.argv.slice(2);
+const [edition = 'jan', outroot = 't4127'] = process.argv.slice(2);
 const BASE = 'https://www.canada.ca';
 export const editionPage = (ed) => `${BASE}/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-${ed}.html`;
 
@@ -24,6 +24,7 @@ const links = [...new Set([...page.matchAll(/href="([^"]+\.(?:csv|pdf))"/gi)].ma
 const yy = links.map((l) => l.match(/-(?:01|07)-(\d\d)e\.(?:csv|pdf)$/)?.[1]).find(Boolean);
 const out = { edition, year: yy ? 2000 + Number(yy) : null, files: [], errors: [] };
 
+const outdir = join(outroot, `${out.year ?? 'unknown'}-${edition}`);
 mkdirSync(outdir, { recursive: true });
 for (const url of links) {
   const name = url.split('/').pop();

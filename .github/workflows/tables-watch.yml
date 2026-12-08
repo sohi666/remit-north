@@ -13,7 +13,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write # pushes downloaded CRA files to the t4127-sources branch
 
 concurrency:
   group: tables-watch
@@ -52,15 +52,26 @@ jobs:
         if: steps.watch.outputs.missing != '[]' && steps.watch.outputs.missing != ''
         run: |
           for ed in $(jq -r '.[]' <<< '${{ steps.watch.outputs.missing }}'); do
-            node scripts/tables-fetch.mjs "$ed" "$RUNNER_TEMP/t4127/$ed"
+            node scripts/tables-fetch.mjs "$ed" "$RUNNER_TEMP/t4127"
           done
-      - name: Keep the files
-        if: steps.watch.outputs.missing != '[]' && steps.watch.outputs.missing != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: t4127-new-edition
-          path: ${{ runner.temp }}/t4127
-          retention-days: 90
+          # Keep them on the t4127-sources branch (one folder per edition, e.g. 2027-jan/).
+          dir="$RUNNER_TEMP/sources"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin t4127-sources >/dev/null; then
+            git fetch -q --depth 1 origin t4127-sources
+            git worktree add -q --detach "$dir" FETCH_HEAD
+          else
+            git worktree add -q --detach "$dir"
+            git -C "$dir" checkout -q --orphan t4127-sources
+            git -C "$dir" rm -rqf .
+          fi
+          cp -r "$RUNNER_TEMP/t4127/." "$dir/"
+          git -C "$dir" add -A
+          if ! git -C "$dir" diff --cached --quiet; then
+            git -C "$dir" commit -qm "CRA T4127 files: $(ls "$RUNNER_TEMP/t4127" | tr '\n' ' ')"
+            git -C "$dir" push -q origin HEAD:refs/heads/t4127-sources
+          fi
       - name: Save fingerprints
         uses: actions/cache/save@v4
         with:
@@ -74,7 +85,7 @@ jobs:
           missing='${{ steps.watch.outputs.missing }}'
           if [[ -n "$missing" && "$missing" != "[]" ]]; then
             bash scripts/notify.sh "ACTION NEEDED: Remit North tax tables" \
-              "The CRA published payroll tables for a year the app has no pack for ($(jq -r '[.missing[] | "\(.edition) \(.year)"] | join(", ")' "$RUNNER_TEMP/watch.json")). Ask Claude to build the pack from the files saved in this run." \
+              "The CRA published payroll tables for a year the app has no pack for ($(jq -r '[.missing[] | "\(.edition) \(.year)"] | join(", ")' "$RUNNER_TEMP/watch.json")). Ask Claude to build the pack from the files on the t4127-sources branch." \
               high "warning,moneybag" "$RUN_URL"
           fi
           if [[ "$changed" != "[]" && ( -z "$missing" || "$missing" == "[]" ) ]]; then
