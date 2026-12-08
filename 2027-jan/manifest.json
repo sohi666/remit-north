@@ -1,0 +1,119 @@
+{
+  "edition": "jan",
+  "year": 2027,
+  "files": [
+    {
+      "name": "t4127-01-27e.pdf",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/t4127-01-27e.pdf",
+      "bytes": 805282
+    },
+    {
+      "name": "cc-fd-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-fd-01-27e.csv",
+      "bytes": 690
+    },
+    {
+      "name": "cc-ab-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-ab-01-27e.csv",
+      "bytes": 672
+    },
+    {
+      "name": "cc-bc-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-bc-01-27e.csv",
+      "bytes": 668
+    },
+    {
+      "name": "cc-mb-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-mb-01-27e.csv",
+      "bytes": 695
+    },
+    {
+      "name": "cc-nb-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-nb-01-27e.csv",
+      "bytes": 678
+    },
+    {
+      "name": "cc-nl-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-nl-01-27e.csv",
+      "bytes": 690
+    },
+    {
+      "name": "cc-nt-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-nt-01-27e.csv",
+      "bytes": 686
+    },
+    {
+      "name": "cc-ns-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-ns-01-27e.csv",
+      "bytes": 676
+    },
+    {
+      "name": "cc-nv-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-nv-01-27e.csv",
+      "bytes": 663
+    },
+    {
+      "name": "cc-on-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-on-01-27e.csv",
+      "bytes": 659
+    },
+    {
+      "name": "cc-pei-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-pei-01-27e.csv",
+      "bytes": 685
+    },
+    {
+      "name": "cc-sk-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-sk-01-27e.csv",
+      "bytes": 677
+    },
+    {
+      "name": "cc-yt-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cc-yt-01-27e.csv",
+      "bytes": 692
+    },
+    {
+      "name": "cpp-qpp-ttl-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cpp-qpp-ttl-01-27e.csv",
+      "bytes": 494
+    },
+    {
+      "name": "cpp-qpp-br-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cpp-qpp-br-01-27e.csv",
+      "bytes": 322
+    },
+    {
+      "name": "cpp-qpp-addntl-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cpp-qpp-addntl-01-27e.csv",
+      "bytes": 341
+    },
+    {
+      "name": "cpp-qpp-scnd-addntl-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cpp-qpp-scnd-addntl-01-27e.csv",
+      "bytes": 512
+    },
+    {
+      "name": "qpip-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/qpip-01-27e.csv",
+      "bytes": 273
+    },
+    {
+      "name": "ei-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/ei-01-27e.csv",
+      "bytes": 332
+    },
+    {
+      "name": "thrrtsmnts-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/thrrtsmnts-01-27e.csv",
+      "bytes": 912
+    },
+    {
+      "name": "rtsncmtrshldcnstnt-01-27e.csv",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/rtsncmtrshldcnstnt-01-27e.csv",
+      "bytes": 1802
+    }
+  ],
+  "errors": [],
+  "page": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan.html",
+  "fetched": "2026-12-08T02:15:44.704Z"
+}
