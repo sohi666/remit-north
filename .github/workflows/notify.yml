@@ -1,0 +1,38 @@
+name: Notify
+
+# Sends one notification to Sohrab's ntfy topic (used by Claude sessions, which can't reach ntfy.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        required: true
+        type: string
+      message:
+        required: true
+        type: string
+      priority:
+        type: choice
+        options: [default, high, low]
+        default: default
+      click:
+        description: URL opened when the notification is tapped
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - name: Send
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TITLE: ${{ inputs.title }}
+          MESSAGE: ${{ inputs.message }}
+          PRIORITY: ${{ inputs.priority }}
+          CLICK: ${{ inputs.click }}
+        run: bash scripts/notify.sh "$TITLE" "$MESSAGE" "$PRIORITY" "" "$CLICK"
