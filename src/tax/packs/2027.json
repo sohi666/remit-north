@@ -755,6 +755,110 @@
   },
   "checks": [
     {
+      "label": "CRA PDOC (version 2026-12-03), ON, $5,000 monthly, pay date 2027-01-29",
+      "prov": "ON",
+      "grossPerPeriod": 5000,
+      "periods": 12,
+      "expect": {
+        "pension": 270.73,
+        "ei": 82.0,
+        "federalTax": 435.73,
+        "provincialTax": 243.95
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), BC, $5,000 monthly, pay date 2027-01-29",
+      "prov": "BC",
+      "grossPerPeriod": 5000,
+      "periods": 12,
+      "expect": {
+        "pension": 270.73,
+        "ei": 82.0,
+        "federalTax": 435.73,
+        "provincialTax": 214.42
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), AB, $5,000 monthly, pay date 2027-01-29",
+      "prov": "AB",
+      "grossPerPeriod": 5000,
+      "periods": 12,
+      "expect": {
+        "pension": 270.73,
+        "ei": 82.0,
+        "federalTax": 435.73,
+        "provincialTax": 216.95
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), MB, $3,000 biweekly, pay date 2027-01-29",
+      "prov": "MB",
+      "grossPerPeriod": 3000,
+      "periods": 26,
+      "expect": {
+        "pension": 164.76,
+        "ei": 49.2,
+        "federalTax": 334.86,
+        "provincialTax": 258.76
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), NL, $2,500 semi-monthly, pay date 2027-01-29",
+      "prov": "NL",
+      "grossPerPeriod": 2500,
+      "periods": 24,
+      "expect": {
+        "pension": 135.36,
+        "ei": 41.0,
+        "federalTax": 217.87,
+        "provincialTax": 178.08
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), SK, $1,500 weekly, pay date 2027-01-29",
+      "prov": "SK",
+      "grossPerPeriod": 1500,
+      "periods": 52,
+      "expect": {
+        "pension": 82.38,
+        "ei": 24.6,
+        "federalTax": 167.43,
+        "provincialTax": 111.59
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), YT, $5,000 monthly, pay date 2027-01-29",
+      "prov": "YT",
+      "grossPerPeriod": 5000,
+      "periods": 12,
+      "expect": {
+        "pension": 270.73,
+        "ei": 82.0,
+        "federalTax": 435.73,
+        "provincialTax": 199.19
+      },
+      "tolerance": 0.02
+    },
+    {
+      "label": "CRA PDOC (version 2026-12-03), ON, $20,000 monthly, federal claim = BPAF formula amount $15,794.68, pay date 2027-01-29",
+      "prov": "ON",
+      "grossPerPeriod": 20000,
+      "periods": 12,
+      "expect": {
+        "pension": 1133.23,
+        "ei": 328.0,
+        "federalTax": 4145.5,
+        "provincialTax": 2634.02
+      },
+      "tolerance": 0.02
+    },
+    {
       "label": "CRA T4127 124th ed., Appendix 1 scenario 1: CPP, 24 pays of $4,200 (period 1)",
       "prov": "ON",
       "grossPerPeriod": 4200,
