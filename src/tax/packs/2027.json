@@ -1,0 +1,768 @@
+{
+  "schema": 1,
+  "year": 2027,
+  "version": "2027.01.1",
+  "issued": "2026-12-07",
+  "editions": {
+    "cra": "T4127 124th edition (January 1, 2027)",
+    "rq": "Revenu Québec 2027 tables pending (Quebec income tax still 2026)"
+  },
+  "sources": [
+    {
+      "label": "CRA T4127 Payroll Deductions Formulas (2027)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
+    },
+    {
+      "label": "Revenu Québec: principal changes for 2026",
+      "url": "https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2026/"
+    },
+    {
+      "label": "impot.net: Quebec source deductions calculator",
+      "url": "https://www.impot.net/fr/entreprises/das/"
+    },
+    {
+      "label": "Revenu Québec: Quick Method rates",
+      "url": "https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/reporting-gsthst-and-qst/the-quick-method-of-accounting-for-calculating-gst-and-qst-remittances/applicable-rates/"
+    },
+    {
+      "label": "CRA corporation tax rates",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html"
+    }
+  ],
+  "federal": {
+    "brackets": [
+      {
+        "from": 0,
+        "rate": 0.14
+      },
+      {
+        "from": 60044,
+        "rate": 0.205
+      },
+      {
+        "from": 120088,
+        "rate": 0.26
+      },
+      {
+        "from": 186157,
+        "rate": 0.29
+      },
+      {
+        "from": 265203,
+        "rate": 0.33
+      }
+    ],
+    "bpa": {
+      "max": 16879,
+      "min": 15214,
+      "start": 186157,
+      "end": 265203
+    },
+    "cea": 1540,
+    "qcAbatement": 0.165,
+    "grossUpNonEligible": 0.15,
+    "dtcNonEligible": 0.090301,
+    "corp": {
+      "small": 0.09,
+      "general": 0.15,
+      "limit": 500000,
+      "psb": 0.33
+    }
+  },
+  "cpp": {
+    "ympe": 76700,
+    "exemption": 3500,
+    "rate": 0.0575,
+    "baseRate": 0.0475,
+    "yampe": 87400,
+    "rate2": 0.04
+  },
+  "qpp": {
+    "ympe": 76700,
+    "exemption": 3500,
+    "rate": 0.063,
+    "baseRate": 0.053,
+    "yampe": 87400,
+    "rate2": 0.04
+  },
+  "ei": {
+    "mie": 70800,
+    "rate": 0.0164,
+    "qcRate": 0.0129,
+    "employerFactor": 1.4
+  },
+  "qpip": {
+    "mie": 106000,
+    "employee": 0.0043,
+    "employer": 0.00602
+  },
+  "quebec": {
+    "employmentDeduction": {
+      "rate": 0.06,
+      "max": 1450
+    },
+    "hsf": {
+      "services": 0.0165,
+      "primaryManufacturing": 0.0125,
+      "payrollCeiling": 1000000
+    },
+    "cnt": {
+      "rate": 0.0006,
+      "max": 106000
+    },
+    "sbdHours": {
+      "full": 5500,
+      "none": 5000
+    }
+  },
+  "ontarioHealthPremium": [
+    {
+      "upTo": 20000,
+      "base": 0,
+      "rate": 0,
+      "cap": 0
+    },
+    {
+      "upTo": 36000,
+      "base": 0,
+      "rate": 0.06,
+      "cap": 300
+    },
+    {
+      "upTo": 48000,
+      "base": 300,
+      "rate": 0.06,
+      "cap": 450
+    },
+    {
+      "upTo": 72000,
+      "base": 450,
+      "rate": 0.25,
+      "cap": 600
+    },
+    {
+      "upTo": 200000,
+      "base": 600,
+      "rate": 0.25,
+      "cap": 750
+    },
+    {
+      "upTo": 1000000000000,
+      "base": 750,
+      "rate": 0.25,
+      "cap": 900
+    }
+  ],
+  "quickMethod": {
+    "creditRate": 0.01,
+    "creditOn": 30000,
+    "maxSales": 400000
+  },
+  "jurisdictions": {
+    "AB": {
+      "name": {
+        "en": "Alberta",
+        "fr": "Alberta"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.08
+        },
+        {
+          "from": 62424,
+          "rate": 0.1
+        },
+        {
+          "from": 157344,
+          "rate": 0.12
+        },
+        {
+          "from": 188813,
+          "rate": 0.13
+        },
+        {
+          "from": 251750,
+          "rate": 0.14
+        },
+        {
+          "from": 377625,
+          "rate": 0.15
+        }
+      ],
+      "bpa": 23225,
+      "supplementalCredit": {
+        "threshold": 4993.92,
+        "rate": 0.25
+      },
+      "dtcNonEligible": 0.0218,
+      "corp": {
+        "small": 0.02,
+        "general": 0.08,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "BC": {
+      "name": {
+        "en": "British Columbia",
+        "fr": "Colombie-Britannique"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.056
+        },
+        {
+          "from": 50363,
+          "rate": 0.077
+        },
+        {
+          "from": 100728,
+          "rate": 0.105
+        },
+        {
+          "from": 115648,
+          "rate": 0.1229
+        },
+        {
+          "from": 140430,
+          "rate": 0.147
+        },
+        {
+          "from": 190405,
+          "rate": 0.168
+        },
+        {
+          "from": 265545,
+          "rate": 0.205
+        }
+      ],
+      "bpa": 13216,
+      "reduction": {
+        "kind": "BC",
+        "max": 690,
+        "start": 25570,
+        "end": 44952
+      },
+      "dtcNonEligible": 0.0196,
+      "corp": {
+        "small": 0.02,
+        "general": 0.12,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST_PST",
+        "pst": 0.07,
+        "pstName": "PST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "MB": {
+      "name": {
+        "en": "Manitoba",
+        "fr": "Manitoba"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.108
+        },
+        {
+          "from": 47000,
+          "rate": 0.1275
+        },
+        {
+          "from": 100000,
+          "rate": 0.174
+        }
+      ],
+      "bpa": {
+        "max": 15780,
+        "min": 0,
+        "start": 200000,
+        "end": 400000
+      },
+      "dtcNonEligible": 0.007835,
+      "corp": {
+        "small": 0,
+        "general": 0.12,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST_PST",
+        "pst": 0.07,
+        "pstName": "RST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "NB": {
+      "name": {
+        "en": "New Brunswick",
+        "fr": "Nouveau-Brunswick"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.094
+        },
+        {
+          "from": 53693,
+          "rate": 0.14
+        },
+        {
+          "from": 107388,
+          "rate": 0.16
+        },
+        {
+          "from": 198902,
+          "rate": 0.195
+        }
+      ],
+      "bpa": 14019,
+      "dtcNonEligible": 0.0275,
+      "corp": {
+        "small": 0.025,
+        "general": 0.14,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "HST",
+        "hst": 0.15,
+        "quick": {
+          "services": 0.1,
+          "goods": 0.05
+        }
+      }
+    },
+    "NL": {
+      "name": {
+        "en": "Newfoundland and Labrador",
+        "fr": "Terre-Neuve-et-Labrador"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.087
+        },
+        {
+          "from": 46152,
+          "rate": 0.145
+        },
+        {
+          "from": 92303,
+          "rate": 0.158
+        },
+        {
+          "from": 164792,
+          "rate": 0.178
+        },
+        {
+          "from": 230710,
+          "rate": 0.198
+        },
+        {
+          "from": 294734,
+          "rate": 0.208
+        },
+        {
+          "from": 589469,
+          "rate": 0.213
+        },
+        {
+          "from": 1178938,
+          "rate": 0.218
+        }
+      ],
+      "bpa": 15495,
+      "dtcNonEligible": 0.032,
+      "corp": {
+        "small": 0.02,
+        "general": 0.15,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "HST",
+        "hst": 0.15,
+        "quick": {
+          "services": 0.1,
+          "goods": 0.05
+        }
+      }
+    },
+    "NS": {
+      "name": {
+        "en": "Nova Scotia",
+        "fr": "Nouvelle-Écosse"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.0879
+        },
+        {
+          "from": 32080,
+          "rate": 0.1495
+        },
+        {
+          "from": 64160,
+          "rate": 0.1667
+        },
+        {
+          "from": 100827,
+          "rate": 0.175
+        },
+        {
+          "from": 162624,
+          "rate": 0.21
+        }
+      ],
+      "bpa": 12350,
+      "dtcNonEligible": 0.015,
+      "corp": {
+        "small": 0.015,
+        "general": 0.14,
+        "limit": 700000
+      },
+      "sales": {
+        "kind": "HST",
+        "hst": 0.14,
+        "quick": {
+          "services": 0.094,
+          "goods": 0.047
+        }
+      }
+    },
+    "NT": {
+      "name": {
+        "en": "Northwest Territories",
+        "fr": "Territoires du Nord-Ouest"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.059
+        },
+        {
+          "from": 54381,
+          "rate": 0.086
+        },
+        {
+          "from": 108765,
+          "rate": 0.122
+        },
+        {
+          "from": 176827,
+          "rate": 0.1405
+        }
+      ],
+      "bpa": 18672,
+      "dtcNonEligible": 0.06,
+      "corp": {
+        "small": 0.02,
+        "general": 0.115,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "NU": {
+      "name": {
+        "en": "Nunavut",
+        "fr": "Nunavut"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.04
+        },
+        {
+          "from": 57252,
+          "rate": 0.07
+        },
+        {
+          "from": 114503,
+          "rate": 0.09
+        },
+        {
+          "from": 186156,
+          "rate": 0.115
+        }
+      ],
+      "bpa": 20170,
+      "dtcNonEligible": 0.0261,
+      "corp": {
+        "small": 0.03,
+        "general": 0.12,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "ON": {
+      "name": {
+        "en": "Ontario",
+        "fr": "Ontario"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.0505
+        },
+        {
+          "from": 55023,
+          "rate": 0.0915
+        },
+        {
+          "from": 110049,
+          "rate": 0.1116
+        },
+        {
+          "from": 150000,
+          "rate": 0.1216
+        },
+        {
+          "from": 220000,
+          "rate": 0.1316
+        }
+      ],
+      "bpa": 13261,
+      "surtax": [
+        {
+          "threshold": 5940,
+          "rate": 0.2
+        },
+        {
+          "threshold": 7603,
+          "rate": 0.36
+        }
+      ],
+      "healthPremium": "ON",
+      "reduction": {
+        "kind": "ON",
+        "basic": 306,
+        "perDependant": 566
+      },
+      "dtcNonEligible": 0.029863,
+      "corp": {
+        "small": 0.022,
+        "general": 0.115,
+        "limit": 500000,
+        "note": "2.2% since July 1, 2026 (was 3.2%)."
+      },
+      "sales": {
+        "kind": "HST",
+        "hst": 0.13,
+        "quick": {
+          "services": 0.088,
+          "goods": 0.044
+        }
+      }
+    },
+    "PE": {
+      "name": {
+        "en": "Prince Edward Island",
+        "fr": "Île-du-Prince-Édouard"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.095
+        },
+        {
+          "from": 33928,
+          "rate": 0.1347
+        },
+        {
+          "from": 65820,
+          "rate": 0.166
+        },
+        {
+          "from": 106890,
+          "rate": 0.1762
+        },
+        {
+          "from": 142520,
+          "rate": 0.19
+        },
+        {
+          "from": 200000,
+          "rate": 0.2
+        }
+      ],
+      "bpa": 15000,
+      "dtcNonEligible": 0.013,
+      "corp": {
+        "small": 0.01,
+        "general": 0.15,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "HST",
+        "hst": 0.15,
+        "quick": {
+          "services": 0.1,
+          "goods": 0.05
+        }
+      }
+    },
+    "QC": {
+      "name": {
+        "en": "Quebec",
+        "fr": "Québec"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.14
+        },
+        {
+          "from": 54345,
+          "rate": 0.19
+        },
+        {
+          "from": 108680,
+          "rate": 0.24
+        },
+        {
+          "from": 132245,
+          "rate": 0.2575
+        }
+      ],
+      "bpa": 18952,
+      "dtcNonEligible": 0.0342,
+      "corp": {
+        "small": 0.032,
+        "general": 0.115,
+        "limit": 500000,
+        "note": "3.2% for taxation years that began before April 30, 2026; 2.2% after. Full rate needs 5,500 paid hours (none under 5,000)."
+      },
+      "sales": {
+        "kind": "GST_QST",
+        "pst": 0.09975,
+        "pstName": "QST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        },
+        "quickPst": {
+          "services": 0.066,
+          "goods": 0.034
+        }
+      }
+    },
+    "SK": {
+      "name": {
+        "en": "Saskatchewan",
+        "fr": "Saskatchewan"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.105
+        },
+        {
+          "from": 55950,
+          "rate": 0.125
+        },
+        {
+          "from": 159856,
+          "rate": 0.145
+        }
+      ],
+      "bpa": 21411,
+      "dtcNonEligible": 0.02519,
+      "corp": {
+        "small": 0.01,
+        "general": 0.12,
+        "limit": 600000
+      },
+      "sales": {
+        "kind": "GST_PST",
+        "pst": 0.06,
+        "pstName": "PST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    },
+    "YT": {
+      "name": {
+        "en": "Yukon",
+        "fr": "Yukon"
+      },
+      "brackets": [
+        {
+          "from": 0,
+          "rate": 0.064
+        },
+        {
+          "from": 60044,
+          "rate": 0.09
+        },
+        {
+          "from": 120088,
+          "rate": 0.109
+        },
+        {
+          "from": 186157,
+          "rate": 0.128
+        },
+        {
+          "from": 500000,
+          "rate": 0.15
+        }
+      ],
+      "bpa": "federal",
+      "cea": 1540,
+      "dtcNonEligible": 0.0067,
+      "corp": {
+        "small": 0,
+        "general": 0.12,
+        "limit": 500000
+      },
+      "sales": {
+        "kind": "GST",
+        "quick": {
+          "services": 0.036,
+          "goods": 0.018
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "label": "CRA T4127 124th ed., Appendix 1 scenario 1: CPP, 24 pays of $4,200 (period 1)",
+      "prov": "ON",
+      "grossPerPeriod": 4200,
+      "periods": 24,
+      "expect": {
+        "pension": 233.11
+      },
+      "tolerance": 0.02
+    }
+  ]
+}
