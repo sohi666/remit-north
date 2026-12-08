@@ -3,11 +3,14 @@
 //
 // 1. Fingerprints the CRA T4127 page and Revenu Québec's "principal changes" page. A change means a new
 //    edition may be out (January and July for the CRA, December for Revenu Québec).
-// 2. Downloads the CRA "Rates, income thresholds and constants" CSV for the current edition and checks
-//    that every bracket threshold and rate in src/tax/packs/<year>.json appears in it. The check only
-//    looks for the numbers, so it does not depend on the CSV's exact layout.
+// 2. Reads the CRA's January and July edition pages, finds the "Rates, income thresholds and constants"
+//    CSV each one links to (the year comes from the file name, so a January 2027 edition published in
+//    December 2026 is recognised), and checks that every bracket threshold and rate in the pack for that
+//    year appears in it. The check only looks for the numbers, so it does not depend on the CSV's layout.
+//    An edition for a year that has no pack yet is reported in `missing` (the workflow then downloads its
+//    files with tables-fetch.mjs).
 //
-// Output: JSON on stdout { changed: [...], mismatches: [...], errors: [...] } and exit 0.
+// Output: JSON on stdout { changed, missing, mismatches, errors, notes } and exit 0.
 // State (previous fingerprints) is read from and written to .tables-watch/state.json.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const stateFile = join(root, '.tables-watch', 'state.json');
 const year = Number(process.env.TAX_YEAR ?? new Date().getFullYear());
-const yy = String(year).slice(2);
 const month = new Date().getMonth() + 1;
 const edition = month >= 7 ? 'jul' : 'jan';
 
@@ -26,7 +28,7 @@ const PAGES = {
   rq: `https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-${year}/`,
   rqNext: `https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-${year + 1}/`,
 };
-const CSV = (ed) => `https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-${ed}/rtsncmtrshldcnstnt-${ed === 'jul' ? '07' : '01'}-${yy}e.csv`;
+const EDITION_PAGE = (ed) => `https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-${ed}.html`;
 
 async function get(url) {
   const res = await fetch(url, { headers: { 'user-agent': 'remit-north-tables-watch' }, signal: AbortSignal.timeout(30000) });
@@ -44,7 +46,7 @@ function fingerprint(html) {
 }
 
 const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
-const result = { year, edition, changed: [], mismatches: [], errors: [], notes: [] };
+const result = { year, edition, changed: [], missing: [], mismatches: [], errors: [], notes: [] };
 
 for (const [key, url] of Object.entries(PAGES)) {
   try {
@@ -67,35 +69,66 @@ for (const [key, url] of Object.entries(PAGES)) {
   }
 }
 
-const packFile = join(root, 'src', 'tax', 'packs', `${year}.json`);
-if (!existsSync(packFile)) {
-  result.mismatches.push(`No pack for ${year} (src/tax/packs/${year}.json)`);
-} else {
-  const pack = JSON.parse(readFileSync(packFile, 'utf8'));
-  try {
-    const r = await get(CSV(edition));
-    if (!r.text) {
-      result.notes.push(`CRA CSV for the ${edition} ${year} edition not available (HTTP ${r.status}).`);
-    } else {
-      const nums = new Set((r.text.match(/-?\d[\d,]*\.?\d*/g) ?? []).map((s) => Number(s.replace(/,/g, ''))).filter(Number.isFinite));
-      const has = (n) => nums.has(n) || nums.has(Math.round(n * 1e4) / 1e4) || [...nums].some((x) => Math.abs(x - n) < 1e-6 || Math.abs(x - n * 100) < 1e-6);
-      const check = (label, brackets) => {
-        for (const b of brackets) {
-          if (b.from > 0 && !has(b.from)) result.mismatches.push(`${label}: threshold ${b.from} not in CRA CSV`);
-          if (!has(b.rate)) result.mismatches.push(`${label}: rate ${b.rate} not in CRA CSV`);
-        }
-      };
-      check('Federal', pack.federal.brackets);
-      for (const [prov, j] of Object.entries(pack.jurisdictions)) {
-        if (prov === 'QC') continue; // the CRA does not publish Quebec income tax
-        check(prov, j.payroll?.brackets ?? j.brackets);
-      }
-      result.notes.push(`Checked against ${CSV(edition)} (${nums.size} numbers).`);
+const packFor = (y) => {
+  const f = join(root, 'src', 'tax', 'packs', `${y}.json`);
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+};
+
+function checkPack(pack, csvText, url) {
+  const nums = new Set((csvText.match(/-?\d[\d,]*\.?\d*/g) ?? []).map((s) => Number(s.replace(/,/g, ''))).filter(Number.isFinite));
+  const has = (n) => nums.has(n) || nums.has(Math.round(n * 1e4) / 1e4) || [...nums].some((x) => Math.abs(x - n) < 1e-6 || Math.abs(x - n * 100) < 1e-6);
+  const check = (label, brackets) => {
+    for (const b of brackets) {
+      if (b.from > 0 && !has(b.from)) result.mismatches.push(`${pack.year} ${label}: threshold ${b.from} not in CRA CSV`);
+      if (!has(b.rate)) result.mismatches.push(`${pack.year} ${label}: rate ${b.rate} not in CRA CSV`);
     }
+  };
+  check('Federal', pack.federal.brackets);
+  for (const [prov, j] of Object.entries(pack.jurisdictions)) {
+    if (prov === 'QC') continue; // the CRA does not publish Quebec income tax
+    check(prov, j.payroll?.brackets ?? j.brackets);
+  }
+  result.notes.push(`Pack ${pack.year} checked against ${url} (${nums.size} numbers).`);
+}
+
+// Newest edition first: July of a year supersedes its January edition.
+const editions = [];
+for (const ed of ['jan', 'jul']) {
+  try {
+    const r = await get(EDITION_PAGE(ed));
+    if (!r.text) {
+      result.notes.push(`CRA ${ed} edition page: HTTP ${r.status}.`);
+      continue;
+    }
+    const href = r.text.match(/href="([^"]*rtsncmtrshldcnstnt-(0[17])-(\d\d)e\.csv)"/i);
+    if (!href) {
+      result.notes.push(`CRA ${ed} edition page has no rates CSV link.`);
+      continue;
+    }
+    editions.push({ ed, year: 2000 + Number(href[3]), month: Number(href[2]), url: new URL(href[1], 'https://www.canada.ca').href });
   } catch (e) {
-    result.errors.push(`CRA CSV: ${e.message}`);
+    result.errors.push(`CRA ${ed} edition page: ${e.message}`);
   }
 }
+editions.sort((a, b) => b.year - a.year || b.month - a.month);
+const checked = new Set();
+for (const e of editions) {
+  const pack = packFor(e.year);
+  if (!pack) {
+    if (e.year >= year) result.missing.push({ edition: e.ed, year: e.year, csv: e.url });
+    continue;
+  }
+  if (checked.has(e.year)) continue; // an older edition of a year already checked
+  checked.add(e.year);
+  try {
+    const r = await get(e.url);
+    if (r.text) checkPack(pack, r.text, e.url);
+    else result.notes.push(`CRA CSV ${e.url}: HTTP ${r.status}.`);
+  } catch (err) {
+    result.errors.push(`CRA CSV: ${err.message}`);
+  }
+}
+if (!packFor(year)) result.mismatches.push(`No pack for ${year} (src/tax/packs/${year}.json)`);
 
 mkdirSync(dirname(stateFile), { recursive: true });
 writeFileSync(stateFile, JSON.stringify(state, null, 2));

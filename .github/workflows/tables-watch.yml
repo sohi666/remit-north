@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '17 11 * * 1' # Mondays 06:17 Toronto
   workflow_dispatch:
+    inputs:
+      quiet:
+        description: Don't send notifications (Claude is already on it)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,17 +44,40 @@ jobs:
           {
             echo "changed=$(jq -c '[.changed[].key]' "$RUNNER_TEMP/watch.json")"
             echo "mismatches=$(jq '.mismatches | length' "$RUNNER_TEMP/watch.json")"
+            echo "missing=$(jq -c '[.missing[].edition] | unique' "$RUNNER_TEMP/watch.json")"
           } >> "$GITHUB_OUTPUT"
+      - name: Download new CRA editions
+        # A CRA edition for a year with no pack yet: keep its exact CSV/PDF files with the run, so the
+        # next pack is built from the government's own files.
+        if: steps.watch.outputs.missing != '[]' && steps.watch.outputs.missing != ''
+        run: |
+          for ed in $(jq -r '.[]' <<< '${{ steps.watch.outputs.missing }}'); do
+            node scripts/tables-fetch.mjs "$ed" "$RUNNER_TEMP/t4127/$ed"
+          done
+      - name: Keep the files
+        if: steps.watch.outputs.missing != '[]' && steps.watch.outputs.missing != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: t4127-new-edition
+          path: ${{ runner.temp }}/t4127
+          retention-days: 90
       - name: Save fingerprints
         uses: actions/cache/save@v4
         with:
           path: .tables-watch
           key: tables-watch-v1-${{ github.run_id }}
       - name: Notify
+        if: ${{ !inputs.quiet }}
         run: |
           changed='${{ steps.watch.outputs.changed }}'
           n='${{ steps.watch.outputs.mismatches }}'
-          if [[ "$changed" != "[]" ]]; then
+          missing='${{ steps.watch.outputs.missing }}'
+          if [[ -n "$missing" && "$missing" != "[]" ]]; then
+            bash scripts/notify.sh "ACTION NEEDED: Remit North tax tables" \
+              "The CRA published payroll tables for a year the app has no pack for ($(jq -r '[.missing[] | "\(.edition) \(.year)"] | join(", ")' "$RUNNER_TEMP/watch.json")). Ask Claude to build the pack from the files saved in this run." \
+              high "warning,moneybag" "$RUN_URL"
+          fi
+          if [[ "$changed" != "[]" && ( -z "$missing" || "$missing" == "[]" ) ]]; then
             bash scripts/notify.sh "ACTION NEEDED: Remit North tax tables" \
               "Government payroll pages changed: $(jq -r '[.changed[] | .key] | join(", ")' "$RUNNER_TEMP/watch.json"). Ask Claude to update src/tax/packs, then run Publish tables." \
               high "warning,moneybag" "$RUN_URL"
