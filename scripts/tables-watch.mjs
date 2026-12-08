@@ -12,6 +12,7 @@
 //
 // Output: JSON on stdout { changed, missing, mismatches, errors, notes } and exit 0.
 // State (previous fingerprints) is read from and written to .tables-watch/state.json.
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -115,7 +116,14 @@ const checked = new Set();
 for (const e of editions) {
   const pack = packFor(e.year);
   if (!pack) {
-    if (e.year >= year) result.missing.push({ edition: e.ed, year: e.year, csv: e.url });
+    if (e.year < year) continue;
+    // A pack being prepared on a tables-<year> branch is in progress, not missing.
+    let branch = '';
+    try {
+      branch = execSync(`git ls-remote --heads origin tables-${e.year}`, { encoding: 'utf8', timeout: 20000 }).trim();
+    } catch {}
+    if (branch) result.notes.push(`Pack ${e.year} in progress on branch tables-${e.year}.`);
+    else result.missing.push({ edition: e.ed, year: e.year, csv: e.url });
     continue;
   }
   if (checked.has(e.year)) continue; // an older edition of a year already checked
