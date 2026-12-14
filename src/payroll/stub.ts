@@ -4,7 +4,9 @@
  * Quebec employees get bilingual (French first) statements, as French is required there.
  */
 import type { EarningLine } from './types';
-import type { Company, Employee, PayResult, PayRun } from './types';
+import type { Company, Employee, PayResult, PayRun, PayrollData } from './types';
+import { addDays, iso } from './dates';
+import { remittances, type RemitPeriod } from './remit';
 
 export type StubLang = 'en' | 'fr' | 'fr-en';
 type Lang = 'en' | 'fr';
@@ -68,12 +70,57 @@ const L = {
   totals: ['Totaux', 'Totals'],
   remit: ['Remises à verser', 'Remittances due'],
   remitCra: ['ARC (fédéral)', 'CRA (federal)'],
-  remitRq: ['Revenu Québec', 'Revenue Québec'],
+  remitRq: ['Revenu Québec', 'Revenu Québec'],
   fed: ['Impôt féd.', 'Fed. tax'],
   prov: ['Impôt prov.', 'Prov. tax'],
   pension: ['RPC/RRQ', 'CPP/QPP'],
   pension2: ['RPC2/RRQ2', 'CPP2/QPP2'],
   other: ['Autres ret.', 'Other ded.'],
+  // Monthly report
+  monthly: ['Rapport mensuel de paie', 'Monthly payroll report'],
+  summary: ['Sommaire', 'Summary'],
+  netToEmployees: ['Paie nette versée aux employés', 'Net pay to employees'],
+  employerCosts: ['Cotisations de l’employeur', 'Employer contributions'],
+  totalCost: ['Coût total de la paie', 'Total payroll cost'],
+  sumCra: ['Retenues à remettre à l’ARC', 'Source deductions owed to the CRA'],
+  sumRq: ['Retenues à remettre à Revenu Québec', 'Source deductions owed to Revenu Québec'],
+  runsMonth: ['Paies du mois', 'Pay runs this month'],
+  schedule: ['Calendrier', 'Schedule'],
+  employeesPaid: ['Employés payés', 'Employees paid'],
+  byEmployee: ['Paie du mois, par employé', 'Payroll for the month, by employee'],
+  remitTitle: ['Retenues à la source à remettre', 'Source deductions to remit'],
+  pd7a: ['ARC – retenues sur la paie (PD7A)', 'CRA – payroll deductions (PD7A)'],
+  tpz: ['Revenu Québec – retenues à la source et cotisations', 'Revenu Québec – source deductions and contributions'],
+  remitPeriod: ['Période de remise', 'Remitting period'],
+  due: ['À payer au plus tard le', 'Due on or before'],
+  craAccount: ['Numéro de compte de retenues (RP)', 'Payroll account number (RP)'],
+  rqAccount: ['Numéro d’identification', 'Identification number'],
+  incomeTax: ['Impôt sur le revenu', 'Income tax'],
+  cppBoth: ['RPC (employés et employeur)', 'CPP (employees and employer)'],
+  eiBoth: ['AE (employés et employeur)', 'EI (employees and employer)'],
+  grossPayroll: ['Rémunération brute de la période', 'Gross payroll for the period'],
+  employeesLast: ['Employés dans la dernière paie de la période', 'Employees in the last pay of the period'],
+  boxA: ['A – Impôt du Québec', 'A – Quebec income tax'],
+  boxB: ['B – RRQ (employés et employeur)', 'B – QPP (employees and employer)'],
+  boxC: ['C – Fonds des services de santé (FSS)', 'C – Health services fund (HSF)'],
+  boxD: ['D – RQAP (employés et employeur)', 'D – QPIP (employees and employer)'],
+  toRemit: ['Montant à remettre', 'Amount to remit'],
+  paidAlready: ['Déjà payé', 'Already paid'],
+  balance: ['Solde à payer', 'Balance to pay'],
+  otherMonths: ['Cette période de remise couvre aussi d’autres mois.', 'This remitting period also covers other months.'],
+  openPeriod: ['La période n’est pas terminée : montant à ce jour.', 'The period isn’t over yet: amount to date.'],
+  cntNote: [
+    'La cotisation relative aux normes du travail (CNT) se paie une fois par année, avec le sommaire 1.',
+    'The labour standards contribution (CNT) is paid once a year, with the RL-1 summary.',
+  ],
+  boxFNote: ['La prime CNESST (case F), s’il y a lieu, n’est pas calculée ici.', 'The CNESST premium (box F), if any, isn’t calculated here.'],
+  nothingToRemit: ['Aucune retenue à remettre pour ce mois.', 'Nothing to remit for this month.'],
+  finalOnly: ['Seules les paies enregistrées sont incluses (pas les brouillons).', 'Only saved pay runs are included (not drafts).'],
+  prepared: ['Préparé le', 'Prepared on'],
+  disclaimer: [
+    'Document de travail préparé avec Remit North. Ce n’est pas un formulaire gouvernemental : vérifiez les montants avant de payer.',
+    'Working document prepared with Remit North. Not a government form: check the amounts before you pay.',
+  ],
 } as const;
 type Key = keyof typeof L;
 
@@ -138,6 +185,14 @@ tr.tot td { border-top: 1px solid #000; font-weight: bold; }
 .reg th, .reg td { padding: 0.8mm 1mm; }
 .reg th { border: 1px solid #000; background: #eee; text-align: center; }
 .reg td { border-bottom: 1px solid #bbb; }
+.sum { width: auto; margin: 1mm 0 2mm; }
+.sum td { padding: 0.6mm 6mm 0.6mm 0; font-size: 10pt; }
+.box { border: 1px solid #000; padding: 2mm 3mm; margin: 0 0 4mm; page-break-inside: avoid; break-inside: avoid; }
+.box h3 { font-size: 11pt; margin: 0 0 1.5mm; }
+.box table { width: 100%; }
+.box td { padding: 0.7mm 1.5mm; font-size: 10pt; }
+.due { font-size: 12pt; font-weight: bold; }
+tr.pay td { border-top: 2px solid #000; font-size: 12pt; font-weight: bold; }
 `;
 
 const doc = (title: string, body: string, landscape = false) =>
@@ -241,29 +296,34 @@ export function payStubsHtml(input: { company: Company; employees: Employee[]; r
   return doc(`${company.name} – ${run.payDate}`, paid.map((e) => stubBody(company, e, run, stubLang(e, appLang))).join('\n'));
 }
 
+/** Register columns (per employee), shared by the pay register and the monthly report. */
+const REG_COLS: { k: Key; v: (r: PayResult) => number; employer?: true }[] = [
+  { k: 'gross', v: (r) => r.gross },
+  { k: 'pension', v: (r) => r.pension + r.pension2 },
+  { k: 'ei', v: (r) => r.ei },
+  { k: 'qpip', v: (r) => r.qpip },
+  { k: 'fed', v: (r) => r.federalTax },
+  { k: 'prov', v: (r) => r.provincialTax },
+  { k: 'other', v: (r) => r.deductions.reduce((s, d) => s + d.amount, 0) },
+  { k: 'reimb', v: (r) => r.reimbursements.reduce((s, d) => s + d.amount, 0) },
+  { k: 'net', v: (r) => r.net },
+  { k: 'erPension', v: (r) => r.employer.pension + r.employer.pension2, employer: true },
+  { k: 'erEi', v: (r) => r.employer.ei, employer: true },
+  { k: 'erQpip', v: (r) => r.employer.qpip, employer: true },
+  { k: 'hsf', v: (r) => r.employer.hsf, employer: true },
+  { k: 'cnt', v: (r) => r.employer.cnt, employer: true },
+  { k: 'wcb', v: (r) => r.employer.wcb, employer: true },
+];
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 export function payRegisterHtml(input: { company: Company; employees: Employee[]; run: PayRun; lang: Lang }): string {
   const { company, employees, run, lang } = input;
   const m = (n: number) => esc(formatMoney(n, lang));
   const rows = employees
     .map((e) => ({ e, r: run.lines.find((l) => l.employeeId === e.id)?.result }))
     .filter((x): x is { e: Employee; r: PayResult } => !!x.r && x.r.gross !== 0);
-  const cols: { k: Key; v: (r: PayResult) => number }[] = [
-    { k: 'gross', v: (r) => r.gross },
-    { k: 'pension', v: (r) => r.pension + r.pension2 },
-    { k: 'ei', v: (r) => r.ei },
-    { k: 'qpip', v: (r) => r.qpip },
-    { k: 'fed', v: (r) => r.federalTax },
-    { k: 'prov', v: (r) => r.provincialTax },
-    { k: 'other', v: (r) => r.deductions.reduce((s, d) => s + d.amount, 0) },
-    { k: 'reimb', v: (r) => r.reimbursements.reduce((s, d) => s + d.amount, 0) },
-    { k: 'net', v: (r) => r.net },
-    { k: 'erPension', v: (r) => r.employer.pension + r.employer.pension2 },
-    { k: 'erEi', v: (r) => r.employer.ei },
-    { k: 'erQpip', v: (r) => r.employer.qpip },
-    { k: 'hsf', v: (r) => r.employer.hsf },
-    { k: 'cnt', v: (r) => r.employer.cnt },
-    { k: 'wcb', v: (r) => r.employer.wcb },
-  ];
+  const cols = REG_COLS;
   const head = `<tr><th>${t(lang, 'name')}</th>${cols.map((c) => `<th>${t(lang, c.k)}</th>`).join('')}</tr>`;
   const body = rows
     .map(({ e, r }) => `<tr><td>${esc(fullName(e))}${e.employeeNo ? ` (${esc(e.employeeNo)})` : ''}</td>${cols.map((c) => `<td class="n">${m(c.v(r))}</td>`).join('')}</tr>`)
@@ -279,4 +339,142 @@ export function payRegisterHtml(input: { company: Company; employees: Employee[]
 <table style="width:auto"><tr><td>${t(lang, 'remitCra')}</td><td class="n">${m(cra)}</td></tr><tr><td>${t(lang, 'remitRq')}</td><td class="n">${m(rq)}</td></tr></table>
 <div class="foot">${t(lang, 'footer')}</div></div>`;
   return doc(`${company.name} – ${run.payDate}`, html, true);
+}
+
+// ---- Monthly report: the month's payroll and the source deductions to remit ----
+
+const monthFmt: Record<Lang, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' }),
+  fr: new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' }),
+};
+
+/** "January 2027" / "janvier 2027" for a YYYY-MM month. */
+export function formatMonth(month: string, lang: Lang): string {
+  return monthFmt[lang].format(new Date(`${month}-01T00:00:00Z`));
+}
+
+/** Months (YYYY-MM) with at least one saved (final) pay run, newest first. */
+export function reportMonths(data: PayrollData): string[] {
+  return [...new Set(data.runs.filter((r) => r.status === 'final').map((r) => r.payDate.slice(0, 7)))].sort().reverse();
+}
+
+function monthBounds(month: string): { from: string; to: string } {
+  const [y, m] = month.split('-').map(Number);
+  const next = m === 12 ? iso(y + 1, 1, 1) : iso(y, m + 1, 1);
+  return { from: iso(y, m, 1), to: addDays(next, -1) };
+}
+
+/** One remitting period as a box with what to pay, by when, and the voucher lines. */
+function remitBox(p: RemitPeriod, company: Company, lang: Lang, from: string, to: string, today: string): string {
+  const m = (n: number) => esc(formatMoney(n, lang));
+  const d = (x: string) => esc(formatDate(x, lang));
+  const qc = p.agency === 'RQ';
+  const b = p.breakdown;
+  const row = (k: Key, n: number) => `<tr><td>${t(lang, k)}</td><td class="n">${m(n)}</td></tr>`;
+  const account = qc ? company.rqAccount : company.craAccount;
+  const lines = qc
+    ? [row('boxA', b.incomeTax), row('boxB', b.pension), row('boxC', b.hsf), row('boxD', b.qpip)]
+    : [row('incomeTax', b.incomeTax), ...(b.pension ? [row('cppBoth', b.pension)] : []), row('eiBoth', b.ei)];
+  const notes: string[] = [];
+  if (p.from < from || p.to > to) notes.push(t(lang, 'otherMonths'));
+  if (p.to >= today) notes.push(t(lang, 'openPeriod'));
+  if (qc) notes.push(t(lang, 'cntNote'), t(lang, 'boxFNote'));
+  const pd7a = qc
+    ? ''
+    : `<tr><td>${t(lang, 'grossPayroll')}</td><td class="n">${m(p.grossPayroll)}</td></tr><tr><td>${t(lang, 'employeesLast')}</td><td class="n">${p.employeesLastPay}</td></tr>`;
+  return `<div class="box">
+<h3>${t(lang, qc ? 'tpz' : 'pd7a')}</h3>
+<table>
+<tr><td>${t(lang, 'remitPeriod')}</td><td class="n">${d(p.from)} – ${d(p.to)}</td></tr>
+<tr><td>${t(lang, 'due')}</td><td class="n due">${d(p.due)}</td></tr>
+${account ? `<tr><td>${t(lang, qc ? 'rqAccount' : 'craAccount')}</td><td class="n">${esc(account)}</td></tr>` : ''}
+${lines.join('')}
+<tr class="tot"><td>${t(lang, 'toRemit')}</td><td class="n">${m(p.amount)}</td></tr>
+${pd7a}
+${p.paid ? `<tr><td>${t(lang, 'paidAlready')}</td><td class="n">${m(p.paid)}</td></tr>` : ''}
+<tr class="pay"><td>${t(lang, 'balance')}</td><td class="n">${m(p.balance)}</td></tr>
+</table>
+${notes.map((n) => `<p class="small">${n}</p>`).join('')}
+</div>`;
+}
+
+/**
+ * Printable monthly report: page 1 is the month's payroll (summary, pay runs, totals by employee); page 2 is
+ * what to remit to the CRA and Revenu Québec for the remitting periods that include the month, with due dates
+ * and the voucher lines. Only final runs count; a month is by pay date.
+ */
+export function monthlyReportHtml(input: { data: PayrollData; month: string; lang: Lang; today: string }): string {
+  const { data, month, lang, today } = input;
+  const company: Company = data.company ?? { name: '', craRemitter: 'regular', rqRemitter: 'monthly' };
+  const m = (n: number) => esc(formatMoney(n, lang));
+  const d = (x: string) => esc(formatDate(x, lang));
+  const c = colon(lang);
+  const { from, to } = monthBounds(month);
+  const runs = data.runs
+    .filter((r) => r.status === 'final' && r.payDate >= from && r.payDate <= to)
+    .sort((a, b) => (a.payDate < b.payDate ? -1 : a.payDate > b.payDate ? 1 : 0));
+
+  const byEmp = new Map<string, number[]>();
+  let craMonth = 0;
+  let rqMonth = 0;
+  for (const run of runs) {
+    for (const l of run.lines) {
+      const r = l.result;
+      if (!r) continue;
+      craMonth += r.remit.cra;
+      rqMonth += r.remit.rq;
+      if (r.gross === 0 && r.net === 0) continue;
+      const cur = byEmp.get(l.employeeId) ?? REG_COLS.map(() => 0);
+      REG_COLS.forEach((col, i) => (cur[i] += col.v(r)));
+      byEmp.set(l.employeeId, cur);
+    }
+  }
+  const nameOf = (id: string) => {
+    const e = data.employees.find((x) => x.id === id);
+    return e ? `${fullName(e)}${e.employeeNo ? ` (${e.employeeNo})` : ''}` : id;
+  };
+  const rows = [...byEmp.entries()]
+    .map(([id, v]) => ({ name: nameOf(id), v: v.map(r2) }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang === 'fr' ? 'fr-CA' : 'en-CA'));
+  const totals = REG_COLS.map((_, i) => r2(rows.reduce((s, x) => s + x.v[i], 0)));
+  const at = (k: Key) => totals[REG_COLS.findIndex((col) => col.k === k)];
+  const employer = r2(REG_COLS.reduce((s, col, i) => (col.employer ? s + totals[i] : s), 0));
+
+  const summary = `<table class="sum">
+<tr><td>${t(lang, 'gross')}</td><td class="n">${m(at('gross'))}</td></tr>
+<tr><td>${t(lang, 'netToEmployees')}</td><td class="n">${m(at('net'))}</td></tr>
+<tr><td>${t(lang, 'sumCra')}</td><td class="n">${m(r2(craMonth))}</td></tr>
+${rqMonth ? `<tr><td>${t(lang, 'sumRq')}</td><td class="n">${m(r2(rqMonth))}</td></tr>` : ''}
+<tr><td>${t(lang, 'employerCosts')}</td><td class="n">${m(employer)}</td></tr>
+<tr class="tot"><td>${t(lang, 'totalCost')}</td><td class="n">${m(r2(at('gross') + employer))}</td></tr>
+</table>`;
+
+  const runRows = runs
+    .map((run) => {
+      const paid = run.lines.filter((l) => l.result && l.result.gross !== 0);
+      const sum = (f: (r: PayResult) => number) => r2(paid.reduce((s, l) => s + f(l.result!), 0));
+      const sched = data.schedules.find((s) => s.id === run.scheduleId)?.name ?? '';
+      return `<tr><td>${d(run.payDate)}</td><td>${d(run.periodStart)} – ${d(run.periodEnd)}</td><td>${esc(sched)}</td><td class="n">${paid.length}</td><td class="n">${m(sum((r) => r.gross))}</td><td class="n">${m(sum((r) => r.net))}</td></tr>`;
+    })
+    .join('');
+  const runsTable = `<table><tr><th>${t(lang, 'payDate')}</th><th>${t(lang, 'period')}</th><th>${t(lang, 'schedule')}</th><th class="n">${t(lang, 'employeesPaid')}</th><th class="n">${t(lang, 'gross')}</th><th class="n">${t(lang, 'net')}</th></tr>${runRows}</table>`;
+
+  const head = `<tr><th>${t(lang, 'name')}</th>${REG_COLS.map((col) => `<th>${t(lang, col.k)}</th>`).join('')}</tr>`;
+  const body = rows.map((x) => `<tr><td>${esc(x.name)}</td>${x.v.map((n) => `<td class="n">${m(n)}</td>`).join('')}</tr>`).join('');
+  const register = `<table>${head}${body}<tr class="tot"><td>${t(lang, 'totals')}</td>${totals.map((n) => `<td class="n">${m(n)}</td>`).join('')}</tr></table>`;
+
+  const periods = remittances(data)
+    .filter((p) => p.from <= to && p.to >= from)
+    .sort((a, b) => (a.agency === b.agency ? (a.from < b.from ? -1 : 1) : a.agency === 'CRA' ? -1 : 1));
+  const boxes = periods.length ? periods.map((p) => remitBox(p, company, lang, from, to, today)).join('\n') : `<p>${t(lang, 'nothingToRemit')}</p>`;
+
+  const title = `${t(lang, 'monthly')} – ${esc(company.name)}`;
+  const sub = `<p><b>${esc(formatMonth(month, lang))}</b> &nbsp; ${t(lang, 'prepared')}${c} ${d(today)}</p>`;
+  const foot = `<div class="foot">${t(lang, 'finalOnly')}<br>${t(lang, 'disclaimer')}</div>`;
+  const page1 = `<div class="page reg"><h1>${title}</h1>${sub}
+<h2>${t(lang, 'summary')}</h2>${summary}
+<h2>${t(lang, 'runsMonth')}</h2>${runsTable}
+<h2>${t(lang, 'byEmployee')}</h2>${register}</div>`;
+  const page2 = `<div class="page"><h1>${t(lang, 'remitTitle')}</h1>${sub}${boxes}${foot}</div>`;
+  return doc(`${company.name} – ${month}`, `${page1}\n${page2}`, true);
 }

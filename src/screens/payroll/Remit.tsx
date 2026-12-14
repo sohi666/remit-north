@@ -5,10 +5,12 @@ import { useApp } from '../../state/app';
 import { usePayroll } from '../../state/payroll';
 import { money } from '../../i18n';
 import { Button, Card, Divider, NumberField, Note, Row, Screen, Sheet, Txt } from '../../ui/kit';
-import { BackButton, DateField, ListRow, TextField, formatDate, todayISO } from '../../ui/fields';
+import { BackButton, Choice, DateField, ListRow, TextField, formatDate, todayISO } from '../../ui/fields';
 import { usePay } from '../../payroll/i18n';
 import { remittances, type RemitPeriod } from '../../payroll/remit';
 import { newId } from '../../payroll/run';
+import { formatMonth, monthlyReportHtml, reportMonths } from '../../payroll/stub';
+import { printHtml, sharePdf } from '../../payroll/io';
 import { useNav } from './nav';
 import { SPACE } from '../../theme';
 
@@ -22,9 +24,21 @@ export function RemitScreen() {
   const [open, setOpen] = useState<RemitPeriod | null>(null);
   const [pay, setPay] = useState({ amount: 0, paidOn: today, confirmation: '' });
   const m = (n: number) => money(n, lang);
+  const months = useMemo(() => reportMonths(p.data), [p.data]);
+  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const month = picked && months.includes(picked) ? picked : months[0];
+  const report = () => monthlyReportHtml({ data: p.data, month: month!, lang, today });
 
   return (
     <Screen title={t.remitTitle} subtitle={t.myPayroll} right={<BackButton label={t.back} onPress={nav.pop} />}>
+      {month ? (
+        <Card title={t.monthlyReport} icon="document-text-outline">
+          <Txt variant="small" dim>{t.monthlyReportLead}</Txt>
+          <Choice label={t.month} value={month} options={months.map((x) => ({ value: x, label: formatMonth(x, lang) }))} onChange={setPicked} />
+          <Button label={t.sharePdf} icon="share-outline" onPress={() => void sharePdf(report(), `payroll-${month}`, t.monthlyReport)} />
+          <Button kind="secondary" label={t.print} icon="print-outline" onPress={() => void printHtml(report())} />
+        </Card>
+      ) : null}
       <Note>{t.remitLead}</Note>
       {list.length === 0 ? <Note>{t.remitNothing}</Note> : null}
       {list.map((r) => {

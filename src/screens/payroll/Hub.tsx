@@ -126,6 +126,7 @@ function Home({ switcher }: { switcher: React.ReactNode }) {
   );
 
   const remits = useMemo(() => remittances(data).filter((r) => r.balance > 0.005), [data]);
+  const hasFinal = data.runs.some((r) => r.status === 'final');
   const recent = useMemo(() => [...data.runs].filter((r) => r.status !== 'void').sort((a, b) => (a.payDate < b.payDate ? 1 : -1)).slice(0, 4), [data.runs]);
 
   return (
@@ -152,7 +153,7 @@ function Home({ switcher }: { switcher: React.ReactNode }) {
         );
       })}
 
-      <Card title={t.remittances} icon="business-outline" right={remits.length ? <Pressable onPress={() => nav.push({ name: 'remit' })}><Txt variant="label" color={c.accent}>{t.all}</Txt></Pressable> : undefined}>
+      <Card title={t.remittances} icon="business-outline" right={hasFinal ? <Pressable onPress={() => nav.push({ name: 'remit' })}><Txt variant="label" color={c.accent}>{t.all}</Txt></Pressable> : undefined}>
         {remits.length === 0 ? <Note>{t.remitNothing}</Note> : null}
         {remits.slice(0, 4).map((r) => {
           const late = r.due < today;
@@ -169,6 +170,7 @@ function Home({ switcher }: { switcher: React.ReactNode }) {
             />
           );
         })}
+        {hasFinal ? <ListRow icon="document-text-outline" title={t.monthlyReport} onPress={() => nav.push({ name: 'remit' })} /> : null}
       </Card>
 
       <Card title={t.employees} icon="people-outline" right={<Txt variant="small" dim>{String(data.employees.filter((e) => !e.endDate || e.endDate >= today).length)}</Txt>}>
