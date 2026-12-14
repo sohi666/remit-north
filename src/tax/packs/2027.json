@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "year": 2027,
-  "version": "2027.01.1",
-  "issued": "2026-12-07",
+  "version": "2027.01.2",
+  "issued": "2026-12-14",
   "editions": {
     "cra": "T4127 124th edition (January 1, 2027)",
-    "rq": "Revenu Québec 2027 tables pending (Quebec income tax still 2026)"
+    "rq": "Revenu Québec principal changes for 2027 (indexation 3.15%; changes announced before December 11, 2026); TP-1015.F-V 2027-01"
   },
   "sources": [
     {
@@ -13,8 +13,8 @@
       "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html"
     },
     {
-      "label": "Revenu Québec: principal changes for 2026",
-      "url": "https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2026/"
+      "label": "Revenu Québec: principal changes for 2027",
+      "url": "https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/"
     },
     {
       "label": "impot.net: Quebec source deductions calculator",
@@ -99,7 +99,7 @@
   "quebec": {
     "employmentDeduction": {
       "rate": 0.06,
-      "max": 1450
+      "max": 1495
     },
     "hsf": {
       "services": 0.0165,
@@ -639,19 +639,19 @@
           "rate": 0.14
         },
         {
-          "from": 54345,
+          "from": 56055,
           "rate": 0.19
         },
         {
-          "from": 108680,
+          "from": 112105,
           "rate": 0.24
         },
         {
-          "from": 132245,
+          "from": 136410,
           "rate": 0.2575
         }
       ],
-      "bpa": 18952,
+      "bpa": 19549,
       "dtcNonEligible": 0.0342,
       "corp": {
         "small": 0.032,
