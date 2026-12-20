@@ -11,13 +11,21 @@
 import { round2 } from '../tax/engine/common';
 import { addDays, dayOf, easter, iso, isWeekend, monthOf, yearOf, type ISODate } from './dates';
 import { holidays } from './standards';
+import type { Prov } from '../tax/types';
 import type { PayResult, PayrollData } from './types';
 
 export type Agency = 'CRA' | 'RQ';
 
 export interface RemitBreakdown {
-  /** CRA: federal tax (and provincial tax outside Quebec). Revenu Québec: Quebec income tax. */
+  /**
+   * Income tax remitted to this agency. CRA: federal tax plus, outside Quebec, the provincial or territorial
+   * income tax, which the CRA collects in the same PD7A payment. Revenu Québec: Quebec income tax.
+   */
   incomeTax: number;
+  /** CRA: the federal part of `incomeTax`. */
+  federalTax: number;
+  /** CRA: the provincial or territorial part of `incomeTax`, by province of employment (never Quebec). */
+  provincialTax: Partial<Record<Prov, number>>;
   /** CPP (CRA) or QPP (Revenu Québec), employee and employer, base + additional. */
   pension: number;
   /** CRA: EI, employee and employer. */
@@ -84,13 +92,25 @@ export function remitPeriod(data: PayrollData, agency: Agency, payDate: ISODate)
   return { key: `${y}-${pad(m)}`, from: iso(y, m, 1), to: end(y, m), due: nextBusinessDay(agency, iso(n.y, n.m, 15)) };
 }
 
-const zero = (): RemitBreakdown => ({ incomeTax: 0, pension: 0, ei: 0, qpip: 0, hsf: 0 });
+const zero = (): RemitBreakdown => ({ incomeTax: 0, federalTax: 0, provincialTax: {}, pension: 0, ei: 0, qpip: 0, hsf: 0 });
+
+/** The amounts that add up to a remittance (`federalTax` and `provincialTax` are parts of `incomeTax`). */
+const SUMMED = ['incomeTax', 'pension', 'ei', 'qpip', 'hsf'] as const;
+const AMOUNTS = [...SUMMED, 'federalTax'] as const;
+
+function add(into: RemitBreakdown, part: RemitBreakdown): void {
+  for (const k of AMOUNTS) into[k] += part[k];
+  for (const [prov, n] of Object.entries(part.provincialTax) as [Prov, number][]) into.provincialTax[prov] = (into.provincialTax[prov] ?? 0) + n;
+}
 
 /** Splits one pay result into what goes to each agency (matches the engine's remit totals). */
-function split(r: PayResult, qc: boolean): Record<Agency, RemitBreakdown> {
+function split(r: PayResult, prov: Prov | undefined): Record<Agency, RemitBreakdown> {
+  const qc = prov === 'QC';
   const cra = zero();
   const rq = zero();
   cra.incomeTax = r.federalTax + (qc ? 0 : r.provincialTax);
+  cra.federalTax = r.federalTax;
+  if (!qc && prov && r.provincialTax !== 0) cra.provincialTax[prov] = r.provincialTax;
   cra.ei = r.ei + r.employer.ei;
   if (qc) {
     rq.incomeTax = r.provincialTax;
@@ -117,10 +137,10 @@ export function remittances(data: PayrollData, year?: number): RemitPeriod[] {
         const r = l.result;
         if (!r) continue;
         const e = data.employees.find((x) => x.id === l.employeeId);
-        const part = split(r, e?.prov === 'QC')[agency];
-        const total = part.incomeTax + part.pension + part.ei + part.qpip + part.hsf;
+        const part = split(r, e?.prov)[agency];
+        const total = SUMMED.reduce((sum, k) => sum + part[k], 0);
         if (total === 0 && !(agency === 'CRA' && r.gross > 0)) continue;
-        for (const k of Object.keys(b) as (keyof RemitBreakdown)[]) b[k] += part[k];
+        add(b, part);
         amount += total;
         gross += r.gross;
         if (r.gross > 0) employees++;
@@ -131,7 +151,7 @@ export function remittances(data: PayrollData, year?: number): RemitPeriod[] {
       const cur = map.get(k) ?? { agency, ...p, amount: 0, breakdown: zero(), grossPayroll: 0, employeesLastPay: 0, paid: 0, balance: 0, runIds: [], lastPayDate: '' };
       cur.amount += amount;
       cur.grossPayroll += gross;
-      for (const x of Object.keys(b) as (keyof RemitBreakdown)[]) cur.breakdown[x] += b[x];
+      add(cur.breakdown, b);
       if (run.payDate >= cur.lastPayDate) {
         cur.employeesLastPay = run.payDate === cur.lastPayDate ? cur.employeesLastPay + employees : employees;
         cur.lastPayDate = run.payDate;
@@ -144,7 +164,8 @@ export function remittances(data: PayrollData, year?: number): RemitPeriod[] {
   for (const { lastPayDate: _, ...p } of map.values()) {
     p.amount = round2(p.amount);
     p.grossPayroll = round2(p.grossPayroll);
-    for (const x of Object.keys(p.breakdown) as (keyof RemitBreakdown)[]) p.breakdown[x] = round2(p.breakdown[x]);
+    for (const x of AMOUNTS) p.breakdown[x] = round2(p.breakdown[x]);
+    for (const prov of Object.keys(p.breakdown.provincialTax) as Prov[]) p.breakdown.provincialTax[prov] = round2(p.breakdown.provincialTax[prov]!);
     p.paid = round2(data.remittances.filter((x) => x.agency === p.agency && x.period === p.key).reduce((s, x) => s + x.amount, 0));
     p.balance = round2(p.amount - p.paid);
     out.push(p);

@@ -8,6 +8,8 @@ import { Button, Card, Divider, NumberField, Note, Row, Screen, Sheet, Txt } fro
 import { BackButton, Choice, DateField, ListRow, TextField, formatDate, todayISO } from '../../ui/fields';
 import { usePay } from '../../payroll/i18n';
 import { remittances, type RemitPeriod } from '../../payroll/remit';
+import { provTaxLabel } from '../../payroll/provinces';
+import type { Prov } from '../../tax/types';
 import { newId } from '../../payroll/run';
 import { formatMonth, monthlyReportHtml, reportMonths } from '../../payroll/stub';
 import { printHtml, sharePdf } from '../../payroll/io';
@@ -50,8 +52,17 @@ export function RemitScreen() {
           <Card key={`${r.agency}${r.key}`} title={`${qc ? t.rq : t.cra} · ${r.key}`} icon={late ? 'alert-circle' : r.balance <= 0.005 ? 'checkmark-circle' : 'calendar-outline'}>
             <Row label={t.due} value={formatDate(r.due, lang)} valueColor={late ? c.amber : undefined} />
             <Row label={t.amount} value={m(r.amount)} strong />
-            <Txt variant="small" dim>{t.boxes}</Txt>
-            <Row label={qc ? t.incomeTaxQc : t.incomeTax} value={m(b.incomeTax)} />
+            <Txt variant="small" dim>{qc ? t.boxes : t.craContains}</Txt>
+            {qc ? (
+              <Row label={t.incomeTaxQc} value={m(b.incomeTax)} />
+            ) : (
+              <>
+                <Row label={t.fedTax} value={m(b.federalTax)} />
+                {(Object.entries(b.provincialTax) as [Prov, number][]).map(([prov, n]) => (
+                  <Row key={prov} label={provTaxLabel(prov, lang)} value={m(n)} />
+                ))}
+              </>
+            )}
             {b.pension ? <Row label={qc ? t.qppTotal : t.cppTotal} value={m(b.pension)} /> : null}
             {b.ei ? <Row label={t.eiTotal} value={m(b.ei)} /> : null}
             {b.qpip ? <Row label={t.qpipTotal} value={m(b.qpip)} /> : null}
@@ -60,6 +71,7 @@ export function RemitScreen() {
               <>
                 <Row label={t.grossPayroll} value={m(r.grossPayroll)} />
                 <Row label={t.employeesLastPay} value={String(r.employeesLastPay)} />
+                {Object.keys(b.provincialTax).length ? <Txt variant="small" dim>{t.craProvNote}</Txt> : null}
               </>
             ) : null}
             {payments.length ? (

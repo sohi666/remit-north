@@ -66,6 +66,8 @@ describe('pay stubs', () => {
     expect(html).not.toContain('QPIP');
     expect(html).not.toContain('QPP');
     expect(html).toContain('Vacation bank balance');
+    expect(html).toContain('Ontario income tax');
+    expect(html).not.toContain('Provincial income tax');
     expect(html).toContain(new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(r.net));
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
@@ -76,6 +78,7 @@ describe('pay stubs', () => {
 
   it('formats French dates', () => {
     expect(payStubHtml({ company, employee: on2, run, lang: 'fr' })).toMatch(/\d{1,2} (janv|févr|mars|avr)\.? 2026/);
+    expect(payStubHtml({ company, employee: on2, run, lang: 'fr' })).toContain('Impôt sur le revenu – Ontario');
   });
 
   it('puts one page per employee', () => {
@@ -155,6 +158,12 @@ describe('monthly report', () => {
     expect(html).toContain('1234567890RS0001');
     expect(html).toContain('Apr 15, 2026'); // both due on the 15th of the next month
     expect(html).toContain(f(rq.breakdown.incomeTax));
+    // The CRA box lists the federal tax and the Ontario tax it collects in the same payment.
+    expect(cra.breakdown.provincialTax.ON).toBeGreaterThan(0);
+    expect(html).toContain(`<td>Federal income tax</td><td class="n">${f(cra.breakdown.federalTax)}</td>`);
+    expect(html).toContain(`<td>Ontario income tax</td><td class="n">${f(cra.breakdown.provincialTax.ON!)}</td>`);
+    expect(html).toContain('Outside Quebec, the CRA collects the provincial or territorial income tax');
+    expect(html).not.toContain('CRA (federal)');
     expect(html).toContain(f(cra.grossPayroll));
     expect(html).toContain('Balance to pay');
     expect(html).not.toContain('The period isn’t over yet'); // March is over on Apr 2

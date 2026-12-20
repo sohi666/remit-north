@@ -7,6 +7,8 @@ import type { EarningLine } from './types';
 import type { Company, Employee, PayResult, PayRun, PayrollData } from './types';
 import { addDays, iso } from './dates';
 import { remittances, type RemitPeriod } from './remit';
+import { provTaxLabel } from './provinces';
+import type { Prov } from '../tax/types';
 
 export type StubLang = 'en' | 'fr' | 'fr-en';
 type Lang = 'en' | 'fr';
@@ -69,7 +71,7 @@ const L = {
   wcb: ['CNESST/CSST', 'WCB'],
   totals: ['Totaux', 'Totals'],
   remit: ['Remises à verser', 'Remittances due'],
-  remitCra: ['ARC (fédéral)', 'CRA (federal)'],
+  remitCra: ['ARC (PD7A, impôt provincial compris hors Québec)', 'CRA (PD7A, incl. provincial tax outside Quebec)'],
   remitRq: ['Revenu Québec', 'Revenu Québec'],
   fed: ['Impôt féd.', 'Fed. tax'],
   prov: ['Impôt prov.', 'Prov. tax'],
@@ -96,6 +98,10 @@ const L = {
   craAccount: ['Numéro de compte de retenues (RP)', 'Payroll account number (RP)'],
   rqAccount: ['Numéro d’identification', 'Identification number'],
   incomeTax: ['Impôt sur le revenu', 'Income tax'],
+  craProvNote: [
+    'Hors Québec, l’ARC perçoit l’impôt provincial ou territorial avec l’impôt fédéral : il fait partie de ce paiement PD7A. Il n’y a pas de remise provinciale distincte.',
+    'Outside Quebec, the CRA collects the provincial or territorial income tax with the federal tax: it is part of this PD7A payment. There is no separate provincial remittance.',
+  ],
   cppBoth: ['RPC (employés et employeur)', 'CPP (employees and employer)'],
   eiBoth: ['AE (employés et employeur)', 'EI (employees and employer)'],
   grossPayroll: ['Rémunération brute de la période', 'Gross payroll for the period'],
@@ -130,6 +136,11 @@ const esc = (s: unknown) =>
 /** Label in the requested language; bilingual is "Français / English" (one if both are identical). */
 function t(lang: StubLang, k: Key): string {
   const [fr, en] = L[k];
+  return tl(lang, fr, en);
+}
+
+/** Same as `t` for a label built at run time. */
+function tl(lang: StubLang, fr: string, en: string): string {
   if (lang === 'fr') return esc(fr);
   if (lang === 'en') return esc(en);
   return fr === en ? esc(en) : `${esc(fr)} / <span class="en">${esc(en)}</span>`;
@@ -243,7 +254,7 @@ function stubBody(company: Company, employee: Employee, run: PayRun, lang: StubL
   ded.push({ label: t(lang, 'ei'), cur: r.ei, ytd: y.ei });
   if (qc) ded.push({ label: t(lang, 'qpip'), cur: r.qpip, ytd: y.qpip });
   ded.push({ label: t(lang, 'fedTax'), cur: r.federalTax, ytd: y.federalTax });
-  ded.push({ label: t(lang, qc ? 'qcTax' : 'provTax'), cur: r.provincialTax, ytd: y.provincialTax });
+  ded.push({ label: tl(lang, provTaxLabel(employee.prov, 'fr'), provTaxLabel(employee.prov, 'en')), cur: r.provincialTax, ytd: y.provincialTax });
   for (const d of r.deductions) ded.push({ label: esc(d.label), cur: d.amount });
   const dedRows = ded.map((d) => `<tr><td>${d.label}</td><td class="n">${m(d.cur)}</td><td class="n">${d.ytd !== undefined ? m(d.ytd) : ''}</td></tr>`).join('');
   const totalDed = r.pension + r.pension2 + r.ei + r.qpip + r.federalTax + r.provincialTax + r.deductions.reduce((s, d) => s + d.amount, 0);
@@ -374,11 +385,17 @@ function remitBox(p: RemitPeriod, company: Company, lang: Lang, from: string, to
   const account = qc ? company.rqAccount : company.craAccount;
   const lines = qc
     ? [row('boxA', b.incomeTax), row('boxB', b.pension), row('boxC', b.hsf), row('boxD', b.qpip)]
-    : [row('incomeTax', b.incomeTax), ...(b.pension ? [row('cppBoth', b.pension)] : []), row('eiBoth', b.ei)];
+    : [
+        row('fedTax', b.federalTax),
+        ...(Object.entries(b.provincialTax) as [Prov, number][]).map(([prov, n]) => `<tr><td>${esc(provTaxLabel(prov, lang))}</td><td class="n">${m(n)}</td></tr>`),
+        ...(b.pension ? [row('cppBoth', b.pension)] : []),
+        row('eiBoth', b.ei),
+      ];
   const notes: string[] = [];
   if (p.from < from || p.to > to) notes.push(t(lang, 'otherMonths'));
   if (p.to >= today) notes.push(t(lang, 'openPeriod'));
   if (qc) notes.push(t(lang, 'cntNote'), t(lang, 'boxFNote'));
+  else if (Object.keys(b.provincialTax).length) notes.push(t(lang, 'craProvNote'));
   const pd7a = qc
     ? ''
     : `<tr><td>${t(lang, 'grossPayroll')}</td><td class="n">${m(p.grossPayroll)}</td></tr><tr><td>${t(lang, 'employeesLast')}</td><td class="n">${p.employeesLastPay}</td></tr>`;

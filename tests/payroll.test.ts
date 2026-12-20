@@ -230,6 +230,17 @@ describe('pay runs', () => {
     expect(cra.grossPayroll).toBe(9000);
     expect(cra.employeesLastPay).toBe(2);
     expect(rq.breakdown.hsf).toBeGreaterThan(0);
+    // CRA: federal tax for both, Ontario tax for the Ontario employee only; Revenu Québec: Quebec tax.
+    const lq = f.run.lines.find((l) => l.employeeId === 'qc')!.result!;
+    const lo = f.run.lines.find((l) => l.employeeId === 'on')!.result!;
+    expect(cra.breakdown.federalTax).toBeCloseTo(lq.federalTax + lo.federalTax, 2);
+    expect(Object.keys(cra.breakdown.provincialTax)).toEqual(['ON']);
+    expect(cra.breakdown.provincialTax.ON).toBeCloseTo(lo.provincialTax, 2);
+    expect(lo.provincialTax).toBeGreaterThan(0);
+    expect(cra.breakdown.incomeTax).toBeCloseTo(cra.breakdown.federalTax + cra.breakdown.provincialTax.ON!, 2);
+    expect(cra.amount).toBeCloseTo(cra.breakdown.incomeTax + cra.breakdown.pension + cra.breakdown.ei, 2);
+    expect(rq.breakdown.incomeTax).toBeCloseTo(lq.provincialTax, 2);
+    expect(rq.breakdown.provincialTax).toEqual({});
     data.remittances.push({ id: 'p1', agency: 'CRA', period: '2026-05', amount: cra.amount, paidOn: '2026-06-10' });
     expect(remittances(data).find((r) => r.agency === 'CRA')!.balance).toBe(0);
   });
