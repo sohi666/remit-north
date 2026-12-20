@@ -44,4 +44,4 @@ jobs:
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git -c user.name="remit-north-bot" -c user.email="support@cibinc.ca" commit -m "Tax tables $(jq -r '[.packs[] | .version] | join(", ")' tables/index.json)"
           git push
-          bash scripts/notify.sh "Remit North tables published" "$(jq -r '[.packs[] | .version] | join(", ")' tables/index.json) is live; apps pick it up within 12 hours." default "white_check_mark" "https://sohi666.github.io/remit-north-info/tables/index.json"
+          bash "$GITHUB_WORKSPACE/scripts/notify.sh" "Remit North tables published" "$(jq -r '[.packs[] | .version] | join(", ")' tables/index.json) is live; apps pick it up within 12 hours." default "white_check_mark" "https://sohi666.github.io/remit-north-info/tables/index.json"
