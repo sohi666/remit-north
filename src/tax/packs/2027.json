@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "year": 2027,
-  "version": "2027.01.2",
+  "version": "2027.01.3",
   "issued": "2026-12-14",
   "editions": {
     "cra": "T4127 124th edition (January 1, 2027)",
@@ -867,6 +867,26 @@
         "pension": 233.11
       },
       "tolerance": 0.02
+    },
+    {
+      "label": "CRA T4032-NT (January 1, 2027), monthly table, row $4,955–$5,007 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NT",
+      "grossPerPeriod": 4981,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 192.25
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NT (January 1, 2027), monthly table, row $2,995–$3,013 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NT",
+      "grossPerPeriod": 3004,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 73.3
+      },
+      "tolerance": 0.025
     }
   ]
 }
