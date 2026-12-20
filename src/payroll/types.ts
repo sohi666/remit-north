@@ -166,6 +166,8 @@ export interface EarningLine {
 
 /** Calculated result for one employee in one pay run (kept with the run, so history never changes). */
 export interface PayResult {
+  /** Province of employment used for this run (absent in runs saved before Dec 2026: use the employee's). */
+  prov?: Prov;
   earnings: EarningLine[];
   gross: number;
   pension: number;

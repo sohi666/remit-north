@@ -241,6 +241,12 @@ describe('pay runs', () => {
     expect(cra.amount).toBeCloseTo(cra.breakdown.incomeTax + cra.breakdown.pension + cra.breakdown.ei, 2);
     expect(rq.breakdown.incomeTax).toBeCloseTo(lq.provincialTax, 2);
     expect(rq.breakdown.provincialTax).toEqual({});
+    // A later move to Ontario doesn't move May's Quebec deductions to the CRA.
+    e1.prov = 'ON';
+    const moved = remittances(data);
+    expect(moved.find((r) => r.agency === 'RQ')!.amount).toBeCloseTo(rq.amount, 2);
+    expect(moved.find((r) => r.agency === 'CRA')!.breakdown.provincialTax).toEqual(cra.breakdown.provincialTax);
+    e1.prov = 'QC';
     data.remittances.push({ id: 'p1', agency: 'CRA', period: '2026-05', amount: cra.amount, paidOn: '2026-06-10' });
     expect(remittances(data).find((r) => r.agency === 'CRA')!.balance).toBe(0);
   });

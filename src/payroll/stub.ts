@@ -237,7 +237,8 @@ function stubBody(company: Company, employee: Employee, run: PayRun, lang: StubL
   const r = resultFor(run, employee.id);
   const bl = baseLang(lang);
   const m = (n: number) => esc(formatMoney(n, bl));
-  const qc = employee.prov === 'QC';
+  const prov = r.prov ?? employee.prov;
+  const qc = prov === 'QC';
   const line = run.lines.find((l) => l.employeeId === employee.id);
   const y = r.ytd;
 
@@ -254,7 +255,7 @@ function stubBody(company: Company, employee: Employee, run: PayRun, lang: StubL
   ded.push({ label: t(lang, 'ei'), cur: r.ei, ytd: y.ei });
   if (qc) ded.push({ label: t(lang, 'qpip'), cur: r.qpip, ytd: y.qpip });
   ded.push({ label: t(lang, 'fedTax'), cur: r.federalTax, ytd: y.federalTax });
-  ded.push({ label: tl(lang, provTaxLabel(employee.prov, 'fr'), provTaxLabel(employee.prov, 'en')), cur: r.provincialTax, ytd: y.provincialTax });
+  ded.push({ label: tl(lang, provTaxLabel(prov, 'fr'), provTaxLabel(prov, 'en')), cur: r.provincialTax, ytd: y.provincialTax });
   for (const d of r.deductions) ded.push({ label: esc(d.label), cur: d.amount });
   const dedRows = ded.map((d) => `<tr><td>${d.label}</td><td class="n">${m(d.cur)}</td><td class="n">${d.ytd !== undefined ? m(d.ytd) : ''}</td></tr>`).join('');
   const totalDed = r.pension + r.pension2 + r.ei + r.qpip + r.federalTax + r.provincialTax + r.deductions.reduce((s, d) => s + d.amount, 0);

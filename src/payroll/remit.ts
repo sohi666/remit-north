@@ -137,7 +137,7 @@ export function remittances(data: PayrollData, year?: number): RemitPeriod[] {
         const r = l.result;
         if (!r) continue;
         const e = data.employees.find((x) => x.id === l.employeeId);
-        const part = split(r, e?.prov)[agency];
+        const part = split(r, r.prov ?? e?.prov)[agency];
         const total = SUMMED.reduce((sum, k) => sum + part[k], 0);
         if (total === 0 && !(agency === 'CRA' && r.gross > 0)) continue;
         add(b, part);

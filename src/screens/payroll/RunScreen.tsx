@@ -267,7 +267,7 @@ function LineCard({ e, line, run, editable, issues, onChange }: { e: Employee; l
               {r.ei ? <Row label={t.ei} value={`−${m(r.ei)}`} /> : null}
               {qc ? <Row label={t.qpip} value={`−${m(r.qpip)}`} /> : null}
               <Row label={t.fedTax} value={`−${m(r.federalTax)}`} />
-              <Row label={provTaxLabel(e.prov, lang)} value={`−${m(r.provincialTax)}`} />
+              <Row label={provTaxLabel(r.prov ?? e.prov, lang)} value={`−${m(r.provincialTax)}`} />
               {r.deductions.map((d, i) => <Row key={`d${i}`} label={d.label} value={`−${m(d.amount)}`} />)}
               {r.reimbursements.map((d, i) => <Row key={`r${i}`} label={d.label} value={`+${m(d.amount)}`} />)}
               <Row label={t.net} value={m(r.net)} strong />

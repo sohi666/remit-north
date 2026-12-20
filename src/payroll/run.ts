@@ -145,6 +145,7 @@ export function computeLine(ctx: RunContext, run: PayRun, employee: Employee, in
     vacationDaysTaken: round2(before.ytd.vacationDaysTaken + (inputs.vacationDays ?? 0)),
   };
   const result: PayResult = {
+    prov: employee.prov,
     earnings: earn.lines,
     gross: tax.gross,
     pension: tax.pension,
