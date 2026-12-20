@@ -42,7 +42,7 @@ describe('Quebec payroll matches impot.net (2026 tables)', () => {
   it('every reference case in the pack matches to within 2 cents', () => {
     for (const c of pack.checks) {
       const r = calcPeriod(pack, { prov: c.prov, grossPerPeriod: c.grossPerPeriod, periods: c.periods, eiExempt: c.eiExempt }).result;
-      for (const [k, v] of Object.entries(c.expect)) expect(Math.abs((r as never)[k] - (v as number)), `${c.label} ${k}`).toBeLessThanOrEqual(0.02);
+      for (const [k, v] of Object.entries(c.expect)) expect(Math.round(Math.abs((r as never)[k] - (v as number)) * 1e6) / 1e6, `${c.label} ${k}`).toBeLessThanOrEqual(0.02);
     }
     expect(pack.checks.length).toBeGreaterThanOrEqual(7);
   });

@@ -15,6 +15,14 @@ import { SPACE } from '../theme';
 
 const FREQS = [52, 26, 24, 12] as const;
 
+/** Provincial employer payroll taxes the calculator leaves out (paid to the province, not the CRA). */
+const EMPLOYER_HEALTH_TAX: Partial<Record<string, { en: string; fr: string }>> = {
+  ON: { en: 'Ontario Employer Health Tax (EHT)', fr: 'l’impôt-santé des employeurs (ISE) de l’Ontario' },
+  BC: { en: 'BC Employer Health Tax', fr: 'l’impôt-santé des employeurs de la Colombie-Britannique' },
+  MB: { en: 'Manitoba Health and Post Secondary Education Tax Levy', fr: 'l’impôt destiné aux services de santé et à l’enseignement postsecondaire du Manitoba' },
+  NL: { en: 'Newfoundland and Labrador Health and Post-Secondary Education Tax', fr: 'l’impôt pour la santé et l’enseignement postsecondaire de Terre-Neuve-et-Labrador' },
+};
+
 export function PayrollScreen({ top }: { top?: React.ReactNode } = {}) {
   const { prefs, set, pack, lang, s, c } = useApp();
   const p = prefs.payroll;
@@ -54,7 +62,9 @@ export function PayrollScreen({ top }: { top?: React.ReactNode } = {}) {
   const t = year.totals;
   const pensionLabel = isQc ? s.qpp : s.cpp;
   const pension2Label = isQc ? s.qpp2 : s.cpp2;
-  const provTaxLabel = isQc ? s.qcTax : s.provTax;
+  const provName = pack.jurisdictions[prov].name[lang];
+  const provTaxLabel = isQc ? s.qcTax : s.provTaxOf(provName);
+  const employerTax = EMPLOYER_HEALTH_TAX[prov]?.[lang];
   const m = (n: number) => money(n, lang);
   const deductions = r.pension + r.pension2 + r.ei + r.qpip + r.federalTax + r.provincialTax;
   const segs = [
@@ -191,13 +201,27 @@ export function PayrollScreen({ top }: { top?: React.ReactNode } = {}) {
         {r.employer.vacation ? <Row label={s.vacationShort} value={m(r.employer.vacation)} /> : null}
         <Divider />
         <Row label={s.totalCost} value={m(r.totalCost)} strong sub={`${m(t.totalCost)} ${s.perYear}`} />
+        {employerTax ? <Note>{s.employerTaxNote(employerTax)}</Note> : null}
       </Card>
 
       <Card title={s.remittances} icon="paper-plane-outline">
         <Row label={s.remitCra} value={m(r.remit.cra)} strong />
-        {isQc ? <Row label={s.remitRq} value={m(r.remit.rq)} strong /> : null}
+        <Row label={s.fedTax} value={m(r.federalTax)} />
+        {isQc ? null : <Row label={provTaxLabel} value={m(r.provincialTax)} />}
+        {isQc ? null : <Row label={s.cppBoth} value={m(2 * (r.pension + r.pension2))} />}
+        {r.ei ? <Row label={s.eiBoth} value={m(r.ei + r.employer.ei)} /> : null}
+        {isQc ? (
+          <>
+            <Divider />
+            <Row label={s.remitRq} value={m(r.remit.rq)} strong />
+            <Row label={s.qcTax} value={m(r.provincialTax)} />
+            <Row label={s.qppBoth} value={m(2 * (r.pension + r.pension2))} />
+            <Row label={s.qpipBoth} value={m(r.qpip + r.employer.qpip)} />
+            <Row label={s.hsf} value={m(r.employer.hsf)} />
+          </>
+        ) : null}
         <Note>{s.remitDue}</Note>
-        {isQc ? <Note>{s.remitCraQcNote}</Note> : null}
+        <Note>{isQc ? s.remitCraQcNote : s.remitProvNote(provName)}</Note>
       </Card>
 
       <Card title={s.schedule} icon="calendar-outline">

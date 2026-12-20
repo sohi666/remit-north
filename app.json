@@ -74,7 +74,8 @@
           "enableRemoteNotifications": false,
           "color": "#D7263D"
         }
-      ]
+      ],
+      "./plugins/with-portrait-optional"
     ],
     "extra": {
       "links": {

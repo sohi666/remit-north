@@ -1,13 +1,13 @@
 NOT A GOVERNMENT APP: Remit North is an independent app by Consultation Behtoyi Inc., not affiliated with the Government of Canada, the CRA, Revenu Québec or any other government. It submits nothing to any government. Official sources are listed at the end.
 
-Remit North is the pocket tax desk for Canadian small businesses, owner-managers and bookkeepers. Enter a salary, pick a province, and see exactly what to withhold, what it costs you as the employer, and what to send to the CRA and Revenu Québec.
+Remit North is the pocket tax desk for Canadian small businesses, owner-managers and bookkeepers. Enter a salary, pick a province, and see what to withhold, what it costs you as the employer, and what to send to the CRA and Revenu Québec, using the CRA's T4127 and Revenu Québec's TP-1015.F formulas.
 
 PAYROLL SOURCE DEDUCTIONS, ALL PROVINCES
 • CPP/QPP, CPP2/QPP2, EI, QPIP, federal and provincial income tax
 • Weekly, biweekly, semi-monthly or monthly pay
 • Opt out of EI for owners with more than 40% of the voting shares
 • Employer cost: CPP/QPP, EI at 1.4×, QPIP, Quebec Health Services Fund, labour standards, workers' comp
-• What to remit to the CRA (PD7A) and Revenu Québec (TPZ-1015)
+• What to remit to the CRA (PD7A, incl. provincial income tax outside Quebec) and Revenu Québec (TPZ-1015)
 • Year at a glance: see the month CPP and EI maximums are reached
 • Net-to-gross: find the salary that gives the take-home pay you want
 • Compare the same pay across all 13 provinces and territories
@@ -35,7 +35,7 @@ INVESTMENT PROPERTY
 • Sale: capital gain at 50%, CCA recapture, terminal loss, flipping rule and principal residence exemption
 • Purchase: land transfer tax for every province, including Toronto, Montréal, Québec City and Laval, with first-time buyer rebates
 
-ALWAYS CURRENT, ALWAYS PRIVATE
+KEPT CURRENT, ALWAYS PRIVATE
 Tax tables follow the CRA T4127 payroll formulas and Revenu Québec's publications, and update online when governments publish new rates. Saved tables keep working offline. Remit North collects no data: your numbers never leave your phone.
 
 English and French. Light and dark mode.

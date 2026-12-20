@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "year": 2026,
-  "version": "2026.07.2",
+  "version": "2026.07.3",
   "issued": "2026-11-14",
   "editions": {
     "cra": "T4127 123rd edition (July 1, 2026)",
@@ -936,6 +936,146 @@
         "provincialTax": 228.94
       },
       "tolerance": 0.02
+    },
+    {
+      "label": "CRA T4032-AB (January 1, 2026), monthly table, row $4,987–$5,021 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "AB",
+      "grossPerPeriod": 5004.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 219.55
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-AB (January 1, 2026), monthly table, row $2,989–$3,007 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "AB",
+      "grossPerPeriod": 2998.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 71.25
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-SK (January 1, 2026), monthly table, row $4,976–$5,010 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "SK",
+      "grossPerPeriod": 4993.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 316.0
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-SK (January 1, 2026), monthly table, row $2,990–$3,008 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "SK",
+      "grossPerPeriod": 2999.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 114.5
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-YT (January 1, 2026), monthly table, row $4,997–$5,049 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "YT",
+      "grossPerPeriod": 5023.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 205.0
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-YT (January 1, 2026), monthly table, row $2,987–$3,005 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "YT",
+      "grossPerPeriod": 2996.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 82.55
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NB (January 1, 2026), monthly table, row $4,974–$5,026 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NB",
+      "grossPerPeriod": 5000.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 356.2
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NB (January 1, 2026), monthly table, row $2,976–$3,010 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NB",
+      "grossPerPeriod": 2993.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 154.6
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NS (January 1, 2026), monthly table, row $4,974–$5,026 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NS",
+      "grossPerPeriod": 5000.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 466.33
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NS (January 1, 2026), monthly table, row $2,990–$3,024 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NS",
+      "grossPerPeriod": 3007.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 182.88
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-PE (January 1, 2026), monthly table, row $4,991–$5,043 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "PE",
+      "grossPerPeriod": 5017.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 408.45
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-PE (January 1, 2026), monthly table, row $2,995–$3,029 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "PE",
+      "grossPerPeriod": 3012.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 153.6
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NU (January 1, 2026), monthly table, row $4,980–$5,014 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NU",
+      "grossPerPeriod": 4997.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 128.9
+      },
+      "tolerance": 0.025
+    },
+    {
+      "label": "CRA T4032-NU (January 1, 2026), monthly table, row $2,998–$3,016 at its midpoint, claim code 1 (the table rounds to 5 cents)",
+      "prov": "NU",
+      "grossPerPeriod": 3007.0,
+      "periods": 12,
+      "expect": {
+        "provincialTax": 46.35
+      },
+      "tolerance": 0.025
     }
   ]
 }
