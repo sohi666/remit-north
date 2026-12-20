@@ -170,7 +170,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const lang: Lang = prefs.lang === 'auto' ? deviceLang() : prefs.lang;
     const dark = prefs.theme === 'auto' ? scheme !== 'light' : prefs.theme === 'dark';
     const packs = availablePacks(cache);
-    const chosen = packs.find((p) => p.pack.year === prefs.year) ?? packs[0];
+    // Default: this calendar year's tables (a pack for next year arrives in December, before it applies).
+    const thisYear = new Date().getFullYear();
+    const chosen = packs.find((p) => p.pack.year === prefs.year) ?? packs.find((p) => p.pack.year <= thisYear) ?? packs[packs.length - 1];
     return {
       prefs,
       set,

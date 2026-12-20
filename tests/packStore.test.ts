@@ -23,39 +23,39 @@ describe('tables feed', () => {
     mockFetch({});
     const r = await checkForUpdates(loadCache(), INDEX);
     expect(r.status.kind).toBe('offline');
-    expect(availablePacks(r.cache)[0].pack.version).toBe('2026.07.2');
+    expect(availablePacks(r.cache)[0].pack.version).toBe('2026.07.3');
   });
 
   it('downloads a newer valid pack, stores it, and uses it offline afterwards', async () => {
-    const newer = { ...JSON.parse(JSON.stringify(pack2026)), version: '2026.07.3' };
+    const newer = { ...JSON.parse(JSON.stringify(pack2026)), version: '2026.07.4' };
     const y2027 = { ...JSON.parse(JSON.stringify(pack2026)), year: 2027, version: '2027.01.1' };
     mockFetch({
-      [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.3', url: 'u1' }, { year: 2027, version: '2027.01.1', url: 'u2' }] },
+      [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.4', url: 'u1' }, { year: 2027, version: '2027.01.1', url: 'u2' }] },
       u1: newer,
       u2: y2027,
     });
     const r = await checkForUpdates(loadCache(), INDEX);
-    expect(r.status).toEqual({ kind: 'updated', versions: ['2026.07.3', '2027.01.1'] });
+    expect(r.status).toEqual({ kind: 'updated', versions: ['2026.07.4', '2027.01.1'] });
     mockFetch({});
     const again = availablePacks(loadCache());
     expect(again.map((p) => [p.pack.year, p.pack.version, p.source])).toEqual([
       [2027, '2027.01.1', 'downloaded'],
-      [2026, '2026.07.3', 'downloaded'],
+      [2026, '2026.07.4', 'downloaded'],
     ]);
   });
 
   it('rejects a pack whose reference checks fail', async () => {
     const broken = JSON.parse(JSON.stringify(pack2026));
-    broken.version = '2026.07.4';
+    broken.version = '2026.07.5';
     broken.federal.brackets[0].rate = 0.2;
-    mockFetch({ [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.4', url: 'u3' }] }, u3: broken });
+    mockFetch({ [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.5', url: 'u3' }] }, u3: broken });
     const r = await checkForUpdates(loadCache(), INDEX);
     expect(r.status.kind).toBe('rejected');
-    expect(availablePacks(r.cache)[0].pack.version).toBe('2026.07.2');
+    expect(availablePacks(r.cache)[0].pack.version).toBe('2026.07.3');
   });
 
   it('is up to date when the feed has nothing newer', async () => {
-    mockFetch({ [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.2', url: 'u1' }] } });
+    mockFetch({ [INDEX]: { schema: 1, packs: [{ year: 2026, version: '2026.07.3', url: 'u1' }] } });
     expect((await checkForUpdates(loadCache(), INDEX)).status.kind).toBe('upToDate');
   });
 });

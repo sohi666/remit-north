@@ -7,7 +7,7 @@ RETENUES À LA SOURCE, TOUTES LES PROVINCES
 • Paie hebdomadaire, aux deux semaines, bimensuelle ou mensuelle
 • Exemption de l'AE pour l'actionnaire qui détient plus de 40 % des actions votantes
 • Coût de l'employeur : RRQ/RPC, AE à 1,4 fois, RQAP, Fonds des services de santé, normes du travail, CNESST
-• Montants à remettre à l'ARC (PD7A) et à Revenu Québec (TPZ-1015)
+• Montants à remettre à l'ARC (PD7A, qui comprend l'impôt provincial hors Québec) et à Revenu Québec (TPZ-1015), ligne par ligne
 • Net vers brut : trouvez le salaire qui donne la paie nette voulue
 • Comparez le même salaire dans les 13 provinces et territoires
 
@@ -30,7 +30,7 @@ IMMEUBLE LOCATIF
 • Vente : gain en capital à 50 %, récupération de DPA, perte finale, règle sur les reventes précipitées et exemption pour résidence principale
 • Achat : droits de mutation pour chaque province, dont Toronto, Montréal, Québec et Laval, avec les remboursements pour premiers acheteurs
 
-TOUJOURS À JOUR, TOUJOURS PRIVÉ
+TENU À JOUR, TOUJOURS PRIVÉ
 Les tables se mettent à jour en ligne et fonctionnent hors ligne. Aucune donnée collectée.
 
 Français et anglais. Mode clair et sombre.
